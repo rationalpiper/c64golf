@@ -9,29 +9,32 @@
  *   - Background color: black
  *   - Row 1:  "C64 GOLF - REU TEST" in white text, centered
  *   - Row 3:  "CHECKING REU PRESENCE..." in light grey
- *   - Row 5:  "REU DETECTED - XX BANKS (XX MB)" in light green
+ *   - Row 4:  "REU STATUS: $XX" in light grey (raw $DF00 value)
+ *   - Row 6:  "REU DETECTED - XX BANKS (XX MB)" in light green
  *             (or "REU NOT DETECTED" in red, then halts)
- *   - Row 7:  "TESTING BANK 0..." in light grey
- *   - Row 8:  "  STASH: 1024 BYTES TO REU BANK 0"
- *   - Row 9:  "  CLEAR: C64 RAM ZEROED"
- *   - Row 10: "  FETCH: 1024 BYTES FROM REU BANK 0"
- *   - Row 11: "  BANK 0: 1024 BYTES OK" in light green (or FAIL message in red)
- *   - Row 13: "TESTING BANK 1..." in light grey
- *   - Row 14: "  STASH: 1024 BYTES TO REU BANK 1"
- *   - Row 15: "  CLEAR: C64 RAM ZEROED"
- *   - Row 16: "  FETCH: 1024 BYTES FROM REU BANK 1"
- *   - Row 17: "  BANK 1: 1024 BYTES OK" in light green (or FAIL message in red)
- *   - Row 19: "ALL TESTS PASSED" in light green (or failure summary)
+ *   - Row 8:  "TESTING BANK 0..." in light grey
+ *   - Row 9:  "  STASH: 1024 BYTES TO REU BANK 0"
+ *   - Row 10: "  CLEAR: C64 RAM ZEROED"
+ *   - Row 11: "  FETCH: 1024 BYTES FROM REU BANK 0"
+ *   - Row 12: "  BANK 0: 1024 BYTES OK" in light green (or FAIL message in red)
+ *   - Row 14: "TESTING BANK 1..." in light grey
+ *   - Row 15: "  STASH: 1024 BYTES TO REU BANK 1"
+ *   - Row 16: "  CLEAR: C64 RAM ZEROED"
+ *   - Row 17: "  FETCH: 1024 BYTES FROM REU BANK 1"
+ *   - Row 18: "  BANK 1: 1024 BYTES OK" in light green (or FAIL message in red)
+ *   - Row 20: "ALL TESTS PASSED" in light green (or failure summary)
  *   - Row 22: "PRESS ANY KEY..." in cyan
  *   - Waits for keypress, then returns to BASIC
  *
  * Proves: REU is accessible from Oscar64 C via <c64/reu.h>,
+ *         REU presence is checked via $DF00 read BEFORE any DMA,
  *         DMA STASH (C64 → REU) and FETCH (REU → C64) work correctly,
  *         1024-byte bulk transfers maintain data integrity,
  *         full 24-bit REU addressing works across banks 0 and 1.
  *
  * REU registers used (via Oscar64's reu struct at $DF00):
- *   $DF00: Status register — read for REU presence detection
+ *   $DF00: Status register — read FIRST for REU presence detection
+ *          (before any DMA operations). $FF = no REU (open bus).
  *   $DF01: Command register — $90 = STASH (C64→REU), $91 = FETCH (REU→C64)
  *          Oscar64 uses REU_CMD_EXEC|REU_CMD_FF00|REU_CMD_STORE for stash
  *          and REU_CMD_EXEC|REU_CMD_FF00|REU_CMD_LOAD for fetch
@@ -154,12 +157,38 @@ static int verify_data(void)
 }
 
 /* ------------------------------------------------------------------
- * Check if REU is present by using reu_count_pages()
- * Returns the number of 64KB pages found (0 = no REU)
+ * Hex digit lookup for byte-to-hex conversion
  * ------------------------------------------------------------------ */
-static int detect_reu(void)
+static const char hex_chars[] = "0123456789ABCDEF";
+
+/* ------------------------------------------------------------------
+ * Convert a byte value to a 2-character hex string (e.g., 0x10 → "10")
+ * Result is written into a static buffer and returned.
+ * ------------------------------------------------------------------ */
+static char hex_buf[4];
+
+static char * byte_to_hex(unsigned char val)
 {
-    return reu_count_pages();
+    hex_buf[0] = '$';
+    hex_buf[1] = hex_chars[(val >> 4) & 0x0F];
+    hex_buf[2] = hex_chars[val & 0x0F];
+    hex_buf[3] = 0;
+    return hex_buf;
+}
+
+/* ------------------------------------------------------------------
+ * Check REU presence by reading the $DF00 status register directly.
+ *
+ * IMPORTANT: This reads $DF00 via a volatile pointer cast — NO DMA
+ * operations are performed. On a system without REU, $DF00 reads as
+ * $FF (open bus). On a system with REU, $DF00 returns the status
+ * register with version bits in the low nibble.
+ *
+ * Returns the raw byte value read from $DF00.
+ * ------------------------------------------------------------------ */
+static unsigned char read_reu_status(void)
+{
+    return *(volatile unsigned char *)0xDF00;
 }
 
 /* ------------------------------------------------------------------
@@ -251,6 +280,7 @@ static char test_bank(char bank_num, unsigned long reu_addr, char row)
  * ------------------------------------------------------------------ */
 int main(void)
 {
+    unsigned char reu_status;
     int reu_pages;
     char bank0_pass, bank1_pass;
     char * str;
@@ -264,20 +294,51 @@ int main(void)
     textcolor(COLOR_WHITE);
     print_at(10, 1, "C64 GOLF - REU TEST");
 
-    /* ---- Step 1: Detect REU ---- */
+    /* ---- Step 1: Read $DF00 status register BEFORE any DMA ---- */
     textcolor(COLOR_LT_GREY);
     print_at(1, 3, "CHECKING REU PRESENCE...");
 
-    reu_pages = detect_reu();
+    /* Read $DF00 directly via volatile pointer — NO DMA here.
+     * On open bus (no REU), $DF00 reads as $FF.
+     * On real REU, the status register contains version/status bits. */
+    reu_status = read_reu_status();
+
+    /* Display the raw $DF00 value for diagnostic confirmation */
+    print_at(1, 4, "REU STATUS: ");
+    print_at(13, 4, byte_to_hex(reu_status));
+
+    /* Check for no-REU sentinel: $FF means open bus (no hardware) */
+    if (reu_status == 0xFF)
+    {
+        /* REU not detected — display error and halt.
+         * NO DMA operations have been attempted. */
+        textcolor(COLOR_RED);
+        print_at(1, 6, "REU NOT DETECTED");
+        textcolor(COLOR_LT_GREY);
+        print_at(1, 8, "STATUS $FF = NO REU (OPEN BUS)");
+        print_at(1, 9, "THIS TEST REQUIRES A C64");
+        print_at(1, 10, "WITH REU (E.G. C64 ULTIMATE)");
+
+        textcolor(COLOR_CYAN);
+        print_at(12, 22, "PRESS ANY KEY...");
+        getch();
+        return 1;
+    }
+
+    /* ---- Step 2: REU present — now safe to use DMA operations ---- */
+    /* Count REU banks using reu_count_pages() (uses DMA internally) */
+    reu_pages = reu_count_pages();
 
     if (reu_pages == 0)
     {
-        /* REU not detected — display error and halt */
+        /* $DF00 indicated REU present but page count returned 0.
+         * This shouldn't happen, but handle it gracefully. */
         textcolor(COLOR_RED);
-        print_at(1, 5, "REU NOT DETECTED");
+        print_at(1, 6, "REU ERROR: STATUS OK BUT 0 BANKS");
         textcolor(COLOR_LT_GREY);
-        print_at(1, 7, "THIS TEST REQUIRES A C64");
-        print_at(1, 8, "WITH REU (E.G. C64 ULTIMATE)");
+        print_at(1, 8, "STATUS REGISTER WAS ");
+        print_at(21, 8, byte_to_hex(reu_status));
+        print_at(1, 9, "BUT DMA PAGE COUNT RETURNED 0");
 
         textcolor(COLOR_CYAN);
         print_at(12, 22, "PRESS ANY KEY...");
@@ -287,10 +348,10 @@ int main(void)
 
     /* REU detected — show bank count and size */
     textcolor(COLOR_LT_GREEN);
-    print_at(1, 5, "REU DETECTED - ");
+    print_at(1, 6, "REU DETECTED - ");
     str = uint_to_str((unsigned int)reu_pages);
-    print_at(16, 5, str);
-    print_at(16 + (char)strlen(str), 5, " BANKS");
+    print_at(16, 6, str);
+    print_at(16 + (char)strlen(str), 6, " BANKS");
 
     /* Show size in KB or MB */
     textcolor(COLOR_LT_GREY);
@@ -298,24 +359,24 @@ int main(void)
     {
         /* Show as MB (pages * 64KB / 1024 = pages / 16 MB) */
         str = uint_to_str((unsigned int)(reu_pages >> 4));
-        print_at(1, 6, "(");
-        print_at(2, 6, str);
-        print_at(2 + (char)strlen(str), 6, " MB)");
+        print_at(1, 7, "(");
+        print_at(2, 7, str);
+        print_at(2 + (char)strlen(str), 7, " MB)");
     }
     else
     {
         /* Show as KB (pages * 64) */
         str = uint_to_str((unsigned int)(reu_pages * 64));
-        print_at(1, 6, "(");
-        print_at(2, 6, str);
-        print_at(2 + (char)strlen(str), 6, " KB)");
+        print_at(1, 7, "(");
+        print_at(2, 7, str);
+        print_at(2 + (char)strlen(str), 7, " KB)");
     }
 
-    /* ---- Step 2: Test Bank 0 ---- */
-    bank0_pass = test_bank(0, REU_BANK_0_ADDR, 8);
+    /* ---- Step 3: Test Bank 0 ---- */
+    bank0_pass = test_bank(0, REU_BANK_0_ADDR, 9);
 
-    /* ---- Step 3: Test Bank 1 ---- */
-    bank1_pass = test_bank(1, REU_BANK_1_ADDR, 14);
+    /* ---- Step 4: Test Bank 1 ---- */
+    bank1_pass = test_bank(1, REU_BANK_1_ADDR, 15);
 
     /* ---- Summary ---- */
     if (bank0_pass && bank1_pass)
