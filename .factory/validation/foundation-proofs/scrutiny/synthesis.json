@@ -1,16 +1,16 @@
 {
   "milestone": "foundation-proofs",
-  "round": 1,
-  "status": "fail",
+  "round": 2,
+  "status": "pass",
   "validatorsRun": {
     "test": {
       "passed": true,
-      "command": "& \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -o=build\\hello_test.prg src\\c64\\game\\hello_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -o=build\\polygon_test.prg src\\c64\\game\\polygon_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -o=build\\turbo_test.prg src\\c64\\game\\turbo_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -o=build\\reu_test.prg src\\c64\\game\\reu_test.c",
+      "command": "& \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 \"-o=build/hello_test.prg\" src/c64/game/hello_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 \"-o=build/polygon_test.prg\" src/c64/game/polygon_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 \"-o=build/turbo_test.prg\" src/c64/game/turbo_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 \"-o=build/reu_test.prg\" src/c64/game/reu_test.c",
       "exitCode": 0
     },
     "typecheck": {
       "passed": true,
-      "command": "& \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -v -o=build\\hello_test.prg src\\c64\\game\\hello_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -v -o=build\\polygon_test.prg src\\c64\\game\\polygon_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -v -o=build\\turbo_test.prg src\\c64\\game\\turbo_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -v -o=build\\reu_test.prg src\\c64\\game\\reu_test.c",
+      "command": "& \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -v \"-o=build/hello_test.prg\" src/c64/game/hello_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -v \"-o=build/polygon_test.prg\" src/c64/game/polygon_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -v \"-o=build/turbo_test.prg\" src/c64/game/turbo_test.c; & \"C:\\Program Files\\oscar64\\bin\\oscar64.exe\" -O2 -v \"-o=build/reu_test.prg\" src/c64/game/reu_test.c",
       "exitCode": 0
     },
     "lint": {
@@ -20,69 +20,14 @@
     }
   },
   "reviewsSummary": {
-    "total": 5,
-    "passed": 4,
-    "failed": 1,
-    "failedFeatures": [
-      "reu-dma-proof"
-    ]
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "failedFeatures": []
   },
-  "blockingIssues": [
-    {
-      "featureId": "reu-dma-proof",
-      "severity": "blocking",
-      "description": "REU presence detection in src/c64/game/reu_test.c uses reu_count_pages() (DMA activity) instead of checking $DF00 status first, violating VAL-REU-005."
-    }
-  ],
-  "appliedUpdates": [
-    {
-      "target": "library",
-      "description": "Updated .factory/library/architecture.md to replace mat4_make_view guidance with the documented manual build_view_matrix workaround and added cascaded CIA timer note from turbo proof evidence.",
-      "sourceFeature": "polygon-rendering-proof"
-    },
-    {
-      "target": "library",
-      "description": "Updated .factory/library/environment.md with MSI-policy fallback (zip + elevated copy) and documented bash portability limitation for .factory/init.sh on this Windows setup.",
-      "sourceFeature": "oscar64-update-and-hello"
-    }
-  ],
-  "suggestedGuidanceUpdates": [
-    {
-      "target": "AGENTS.md",
-      "suggestion": "Clarify REU API policy: either require direct $DF00-$DF0A register writes, or explicitly allow <c64/reu.h> wrappers with criteria.",
-      "evidence": "reu-dma-proof review flagged ambiguity between AGENTS guidance and implementation approach.",
-      "isSystemic": false
-    },
-    {
-      "target": "AGENTS.md",
-      "suggestion": "Add guidance for long-running CIA measurements using cascaded Timer A/B so 1MHz rendering benchmarks do not overflow 16-bit Timer A.",
-      "evidence": "turbo-mode-proof required ad-hoc 32-bit timing strategy not currently covered in AGENTS timer section.",
-      "isSystemic": false
-    },
-    {
-      "target": "skills",
-      "suggestion": "Update c64-proof-writer skill to document Oscar64 v1.32.271 mat4_make_view defect and direct workers to manual view-matrix construction.",
-      "evidence": "polygon-rendering-proof and turbo-mode-proof both had to work around this behavior.",
-      "isSystemic": true
-    },
-    {
-      "target": "skills",
-      "suggestion": "Extend c64-proof-writer API checklist with REU-specific headers/approaches (<c64/reu.h> and direct register path) when feature scope includes DMA tests.",
-      "evidence": "reu-dma-proof review noted missing REU checklist guidance, causing ad-hoc API discovery.",
-      "isSystemic": true
-    },
-    {
-      "target": "AGENTS.md",
-      "suggestion": "For verification-only features (no code authoring), assign a lighter-weight validation/review skill instead of c64-proof-writer.",
-      "evidence": "cross-compilation-verification review reported process overhead due to mismatch between feature type and assigned skill workflow.",
-      "isSystemic": true
-    }
-  ],
-  "rejectedObservations": [
-    {
-      "observation": "Library inconsistency between architecture.md and environment.md on mat4_make_view was reported by multiple reviews.",
-      "reason": "duplicate"
-    }
-  ],
-  "previousRound": null
+  "blockingIssues": [],
+  "appliedUpdates": [],
+  "suggestedGuidanceUpdates": [],
+  "rejectedObservations": [],
+  "previousRound": ".factory/validation/foundation-proofs/scrutiny/synthesis.round1.json"
 }

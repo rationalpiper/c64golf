@@ -1,0 +1,15 @@
+{
+  "featureId": "fix-reu-presence-detection",
+  "reviewedAt": "2026-04-13T17:12:00Z",
+  "commitId": "9a6def0ca99a07363594e1e5a5e799ec9360e884",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "The fix commit resolves the prior blocking issue from reu-dma-proof: src/c64/game/reu_test.c now reads $DF00 via read_reu_status() before any DMA-capable REU helper is called, displays REU STATUS: $XX, halts cleanly on $FF (REU NOT DETECTED), and only then executes reu_count_pages() plus the existing bank 0/bank 1 stash/fetch integrity checks. The diff is scoped to detection flow and screen-row shifts; no regressions were found in transfer-test logic.",
+    "issues": []
+  },
+  "sharedStateObservations": [],
+  "addressesFailureFrom": ".factory/validation/foundation-proofs/scrutiny/reviews/reu-dma-proof.json",
+  "summary": "PASS. VAL-REU-005 is now satisfied: status-register presence checking occurs before DMA, missing-REU handling exits without DMA, and the original round-trip proof behavior remains intact with no new blocking defects."
+}
