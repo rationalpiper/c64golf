@@ -21,6 +21,10 @@ Environment variables, external dependencies, and setup notes.
 - Program Files directory requires elevated PowerShell for updates (Start-Process -Verb RunAs)
 - Future option: install to user-writable directory to avoid elevation requirement
 
+## Oscar64 Known Bugs
+
+- **mat4_make_view is broken** in v1.32.271: calls `mat4_invert(m)` with 1 argument but the function requires 2 (`mat4_invert(md, ms)`). Do NOT use `mat4_make_view`. Use the manual `build_view_matrix()` workaround in `src/c64/game/polygon_test.c` instead.
+
 ## Oscar64 Quirks
 
 - Command-line options use `=` syntax: `-o=file.prg` not `-o file.prg`
