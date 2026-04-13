@@ -1,0 +1,43 @@
+# Build outputs
+build/*.prg
+build/*.bin
+build/*.o
+build/*.d64
+build/*.t64
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# VICE emulator
+*.vsf
+
+# GoatTracker temp
+*.sng.bak
+
+# SpritePad temp
+*.spd.bak
+
+# Large generated assets (regenerate with build_reu.sh)
+assets/sky_panoramas/**/*.afli
+assets/sky_panoramas/**/*.bitmap
+
+# Docker
+docker/.env

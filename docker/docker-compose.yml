@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  c64-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: c64-development:latest
+    container_name: c64-dev
+    
+    # Mount your source code directory
+    volumes:
+      - ./src:/c64/src
+      - ./build:/c64/build
+      - ./roms:/c64/roms
+    
+    # Interactive mode
+    stdin_open: true
+    tty: true
+    
+    # Working directory
+    working_dir: /c64/src
+    
+    # Environment variables
+    environment:
+      - TERM=xterm-256color
+      - OSCAR64_HOME=/usr/local/share/oscar64
+
+  # Optional: Run validation on file changes (for CI/CD)
+  c64-validate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: c64-development:latest
+    volumes:
+      - ./src:/c64/src:ro
+      - ./build:/c64/build
+    working_dir: /c64/src
+    entrypoint: ["/bin/bash", "-c"]
+    command: ["for f in *.asm *.c 2>/dev/null; do [ -f \"$$f\" ] && c64-pipeline \"$$f\"; done"]
+    profiles:
+      - validate

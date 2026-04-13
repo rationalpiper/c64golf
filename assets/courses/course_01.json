@@ -1,0 +1,229 @@
+{
+  "course_id": "course_01",
+  "name": "Pineview Park",
+  "biome": "parkland",
+  "par_total": 72,
+  "seed": 42,
+  "weather_variants": ["sunny", "overcast", "dusk"],
+  "sky_panorama_id": "parkland_01",
+  "holes": [
+    {
+      "hole": 1,
+      "par": 4,
+      "tee_yardage": 385,
+      "fairway_curve": "slight_left",
+      "hazards": [
+        { "type": "bunker", "position": "left_220" },
+        { "type": "rough", "position": "right_fairway_edge" }
+      ],
+      "green": { "shape": "oval", "slope": "front_to_back", "pin_default": "center" },
+      "description": "Gentle opener, slight dogleg left. Miss left and you're in the bunker."
+    },
+    {
+      "hole": 2,
+      "par": 3,
+      "tee_yardage": 175,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "water", "position": "front_of_green" },
+        { "type": "bunker", "position": "right_green" }
+      ],
+      "green": { "shape": "circle", "slope": "left_to_right", "pin_default": "back" },
+      "description": "All carry over water. Club selection is everything here."
+    },
+    {
+      "hole": 3,
+      "par": 5,
+      "tee_yardage": 520,
+      "fairway_curve": "dogleg_right",
+      "hazards": [
+        { "type": "rough", "position": "inside_corner" },
+        { "type": "bunker", "position": "right_300" },
+        { "type": "water", "position": "left_green_approach" }
+      ],
+      "green": { "shape": "elongated", "slope": "back_to_front", "pin_default": "front" },
+      "description": "Reachable in two for big hitters who can cut the corner."
+    },
+    {
+      "hole": 4,
+      "par": 4,
+      "tee_yardage": 420,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "bunker", "position": "left_green" },
+        { "type": "bunker", "position": "right_green" },
+        { "type": "rough", "position": "both_sides_fairway" }
+      ],
+      "green": { "shape": "kidney", "slope": "right_to_left", "pin_default": "left" },
+      "description": "Long and straight. Approach is guarded by twin bunkers."
+    },
+    {
+      "hole": 5,
+      "par": 4,
+      "tee_yardage": 355,
+      "fairway_curve": "slight_right",
+      "hazards": [
+        { "type": "water", "position": "right_fairway_220_250" }
+      ],
+      "green": { "shape": "oval", "slope": "flat", "pin_default": "center" },
+      "description": "Short but a lake lurks right. Lay up left or go for it."
+    },
+    {
+      "hole": 6,
+      "par": 3,
+      "tee_yardage": 210,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "bunker", "position": "front_left" },
+        { "type": "rough", "position": "long_right" }
+      ],
+      "green": { "shape": "circle", "slope": "back_to_front", "pin_default": "right" },
+      "description": "Long par 3 into the prevailing wind. The hardest hole on the course."
+    },
+    {
+      "hole": 7,
+      "par": 5,
+      "tee_yardage": 545,
+      "fairway_curve": "dogleg_left",
+      "hazards": [
+        { "type": "rough", "position": "left_tee_to_corner" },
+        { "type": "bunker", "position": "right_400" },
+        { "type": "water", "position": "crosses_fairway_300" }
+      ],
+      "green": { "shape": "elongated", "slope": "left_to_right", "pin_default": "back" },
+      "description": "Water crosses the fairway at 300. Lay up or carry it?"
+    },
+    {
+      "hole": 8,
+      "par": 4,
+      "tee_yardage": 395,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "rough", "position": "right_edge" },
+        { "type": "bunker", "position": "left_260" }
+      ],
+      "green": { "shape": "oval", "slope": "right_to_left", "pin_default": "center" },
+      "description": "Straightforward test of distance. Avoid the left bunker off the tee."
+    },
+    {
+      "hole": 9,
+      "par": 4,
+      "tee_yardage": 430,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "bunker", "position": "left_green" },
+        { "type": "water", "position": "right_green_approach" }
+      ],
+      "green": { "shape": "round", "slope": "back_to_front", "pin_default": "back" },
+      "description": "Finishing hole for the front nine. Water right punishes the draw."
+    },
+    {
+      "hole": 10,
+      "par": 4,
+      "tee_yardage": 375,
+      "fairway_curve": "slight_left",
+      "hazards": [
+        { "type": "rough", "position": "both_sides_landing" }
+      ],
+      "green": { "shape": "oval", "slope": "front_to_back", "pin_default": "center" },
+      "description": "Back nine opener. Tight fairway demands accuracy off the tee."
+    },
+    {
+      "hole": 11,
+      "par": 3,
+      "tee_yardage": 155,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "water", "position": "surrounds_green" }
+      ],
+      "green": { "shape": "island", "slope": "flat", "pin_default": "center" },
+      "description": "Island green. No bailout. Hit it or get wet."
+    },
+    {
+      "hole": 12,
+      "par": 5,
+      "tee_yardage": 500,
+      "fairway_curve": "dogleg_right_then_left",
+      "hazards": [
+        { "type": "rough", "position": "inside_first_corner" },
+        { "type": "bunker", "position": "right_350" },
+        { "type": "rough", "position": "inside_second_corner" }
+      ],
+      "green": { "shape": "elongated", "slope": "left_to_right", "pin_default": "back" },
+      "description": "Double dogleg. The only way to go for the green in two is perfect placement."
+    },
+    {
+      "hole": 13,
+      "par": 4,
+      "tee_yardage": 410,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "bunker", "position": "both_sides_green" }
+      ],
+      "green": { "shape": "elongated", "slope": "right_to_left", "pin_default": "left" },
+      "description": "Long approach into a narrow well-bunkered green."
+    },
+    {
+      "hole": 14,
+      "par": 3,
+      "tee_yardage": 190,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "bunker", "position": "left_green" },
+        { "type": "rough", "position": "back_of_green" }
+      ],
+      "green": { "shape": "circle", "slope": "front_to_back", "pin_default": "front" },
+      "description": "Downhill par 3. Looks easier than it plays."
+    },
+    {
+      "hole": 15,
+      "par": 5,
+      "tee_yardage": 535,
+      "fairway_curve": "slight_left",
+      "hazards": [
+        { "type": "water", "position": "left_entire_length" },
+        { "type": "rough", "position": "right_edge" }
+      ],
+      "green": { "shape": "kidney", "slope": "back_to_front", "pin_default": "right" },
+      "description": "Water runs the entire left side. The most beautiful and most dangerous hole."
+    },
+    {
+      "hole": 16,
+      "par": 4,
+      "tee_yardage": 365,
+      "fairway_curve": "dogleg_left",
+      "hazards": [
+        { "type": "rough", "position": "outside_corner" },
+        { "type": "bunker", "position": "left_green" }
+      ],
+      "green": { "shape": "oval", "slope": "back_to_front", "pin_default": "back" },
+      "description": "Short dogleg left. Bite off as much as you dare to set up a short iron in."
+    },
+    {
+      "hole": 17,
+      "par": 3,
+      "tee_yardage": 225,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "water", "position": "left_and_front" },
+        { "type": "bunker", "position": "right_green" }
+      ],
+      "green": { "shape": "elongated", "slope": "left_to_right", "pin_default": "center" },
+      "description": "The signature hole. Long par 3 over water. Silence in the crowd."
+    },
+    {
+      "hole": 18,
+      "par": 4,
+      "tee_yardage": 445,
+      "fairway_curve": "straight",
+      "hazards": [
+        { "type": "bunker", "position": "left_270" },
+        { "type": "bunker", "position": "right_270" },
+        { "type": "bunker", "position": "left_green" },
+        { "type": "bunker", "position": "right_green" }
+      ],
+      "green": { "shape": "oval", "slope": "front_to_back", "pin_default": "back" },
+      "description": "The closer. Bunkers everywhere. Par is a great score. Good luck."
+    }
+  ]
+}
