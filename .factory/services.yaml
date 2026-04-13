@@ -1,0 +1,7 @@
+commands:
+  compile_test: '& "C:\Program Files\oscar64\bin\oscar64.exe" -O2'
+  compile_verbose: '& "C:\Program Files\oscar64\bin\oscar64.exe" -O2 -v'
+  
+# No long-running services needed for this mission.
+# All work is cross-compilation (Oscar64 C -> .prg files).
+services: {}
