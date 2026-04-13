@@ -16,6 +16,11 @@ Environment variables, external dependencies, and setup notes.
 | Git | 2.52.0 | System PATH | Version control |
 | Docker | 29.1.3 | System PATH | Build environment (optional, not used in Phase 1) |
 
+## Oscar64 Installation Notes
+
+- Program Files directory requires elevated PowerShell for updates (Start-Process -Verb RunAs)
+- Future option: install to user-writable directory to avoid elevation requirement
+
 ## Oscar64 Quirks
 
 - Command-line options use `=` syntax: `-o=file.prg` not `-o file.prg`
