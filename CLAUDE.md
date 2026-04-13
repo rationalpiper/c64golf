@@ -8,7 +8,7 @@ This file gives Claude CLI the context needed to work on this project without re
 
 A golf game for the **Commodore 64 Ultimate (C64U)** — a modern FPGA-enhanced C64 with 16MB RAM expansion (REU), 48MHz CPU acceleration, multiple SID chips, and HDMI output. The game is inspired by the 1986 classic Leaderboard Golf but surpasses it in every technical dimension by exploiting hardware capabilities that were unavailable to the original developers.
 
-The vision: tight, responsive golf gameplay with demo-quality visuals — lush procedurally generated courses, smooth sky panoramas, billboard sprite trees, and rotoscoped golfer animation — all running on authentic C64 hardware.
+The vision: tight, responsive golf gameplay with demo-quality visuals — lush procedurally generated courses, smooth sky panoramas, bitmap stamp trees composited at full AFLI resolution, and rotoscoped golfer animation — all running on authentic C64 hardware.
 
 **Target hardware:** C64 Ultimate (Ultimate 64 or 1541 Ultimate II+)  
 **Does NOT target:** Stock C64, emulators only, or other platforms  
@@ -43,7 +43,6 @@ c64-golf/
 │   │   │   └── afli.c                     ← AFLI bitmap output wrapper
 │   │   └── asm/                           ← Assembly (timing-critical only)
 │   │       ├── irq.asm                    ← Raster IRQ, stable raster
-│   │       ├── multiplexer.asm            ← Sprite multiplexer
 │   │       ├── music_player.asm           ← GoatTracker player routine
 │   │       └── reu.asm                    ← REU DMA transfer routines
 │   │
@@ -94,7 +93,7 @@ The screen is split into two independent layers solved with different techniques
 │  BOTTOM ~120 ROWS: GROUND — Real-time 3D polygons at 48MHz│
 │  Changes with ball position and facing direction         │
 ├─────────────────────────────────────────────────────────┤
-│  SPRITE LAYER — Golfer, ball, flag, billboard trees      │
+│  SPRITE LAYER — Golfer, ball, flag, cursor (gameplay only)│
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -109,10 +108,9 @@ The screen is split into two independent layers solved with different techniques
 ## Language Strategy
 
 ### Assembly (ACME or 64tass) — timing-critical only:
-- Raster IRQ handlers
-- Sprite multiplexer
+- Raster IRQ handlers (AFLI display, stable raster)
 - Music player (GoatTracker exported routine)
-- REU DMA routines
+- REU DMA routines (sky fetch, stamp fetch, background restore)
 
 ### C (Oscar64 compiler) — everything else:
 - All 3D rendering math (`<gfx/vector3d.h>`, `<gfx/bitmap.h>`)
@@ -132,24 +130,31 @@ Oscar64 ships with exactly the 3D math needed:
 
 ## Trees and Vegetation
 
-Trees are **billboard sprites** — world coordinates projected through the same perspective transform as ground polygons. Screen Y from the projection gives distance-sorted placement, which is exactly what the sprite multiplexer needs for its IRQ scheduling. The two requirements (depth sort and Y-sort) are identical. Near/mid/far trees use different sprite designs and X-expansion for coarse scaling.
+*Revised: Trees are bitmap stamps, NOT billboard sprites. The sprite approach was removed entirely for v1.*
 
-Distant forest lines on the horizon are baked into the sky panorama — beautiful AFLI quality at zero runtime cost.
+Trees are **bitmap stamps** — pre-drawn pixel art images composited directly into the AFLI bitmap during the per-shot render pass at 48MHz. Each tree's world position is projected through the same perspective transform as ground polygons. The projected distance selects a stamp from a library of 4–5 size bands (far ~8×12px through foreground ~48×64px), and the stamp is masked-blit onto the bitmap (only "on" pixels are written). Trees are composited back-to-front after ground polygons, extending the painter's algorithm.
+
+This approach eliminates the need for sprite multiplexer assembly code, raster IRQ scheduling for trees, and avoids AFLI FLI raster timing conflicts entirely. All 8 hardware sprites are free for gameplay elements. Tree count per scene is limited only by render time at 48MHz, not by a multiplexer ceiling.
+
+Flowers and small vegetation use the same technique with smaller stamps (8×8 or similar). Distant forest lines on the horizon remain baked into the sky panorama — beautiful AFLI quality at zero runtime cost.
 
 ---
 
 ## Sprite Budget State Machine
 
+*Revised: No sprites used for trees (trees are bitmap stamps). All 8 hardware sprites are dedicated to gameplay elements.*
+
 **Nothing is a sprite unless it is moving.** Stationary elements are baked into the bitmap; when they need to move again, the clean background is DMA-restored from REU.
 
-| Phase | Golfer | Ball | Flag | Cursor | Trees available |
-|---|---|---|---|---|---|
-| Aiming | 0 (baked) | 0 (baked) | 1 (animated) | 2 | ~40–50 |
-| Swing | 3 (animating) | 0 (baked) | 0 (baked) | 0 | ~30–40 |
-| Ball flight | 0 (baked) | 2–3 | 0–1 | 0 | ~40–50 |
-| View transition | 0 | 0 | 0 | 0 | 0 (disabled) |
+| Phase | Golfer | Ball | Flag | Cursor/UI | Total Used | Free |
+|---|---|---|---|---|---|---|
+| Aiming | 0 (baked) | 0 (baked) | 1 (animated) | 2–3 | 3–4 | 4–5 |
+| Swing | 3 (animating) | 0 (baked) | 0 (baked) | 0 | 3 | 5 |
+| Contact overlap | 3 | 1 | 0 (baked) | 0 | 4 | 4 |
+| Ball flight | 0 (baked) | 1 | 0–1 | 0 | 1–2 | 6–7 |
+| View transition | 0 | 0 | 0 | 0 | 0 | 8 |
 
-The golfer uses 3 sprites during the swing (shirt/hat, trousers, club) — rotoscoped animation from real video footage, matching Leaderboard's technique.
+The golfer uses 3 sprites during the swing (shirt/hat, trousers, club) — rotoscoped animation from real video footage, matching Leaderboard's technique. Ball/flag are baked into bitmap when stationary; sprite only when moving. Ball flight uses a static scene — the ball sprite arcs across a frozen bitmap, and the scene redraws after landing. Ball shadow: deferred — could be sprite (1 slot) or darkened bitmap pixels.
 
 ---
 
@@ -173,14 +178,16 @@ A visual editor (PC-side) allows overhead editing of generated holes, outputting
 Banks 0–3     (256KB)   Game engine, physics, UI code
 Banks 4–7     (256KB)   Current hole polygon data + game state
 Banks 8–15    (512KB)   Sky panoramas (all biomes + variants)
-Banks 16–47   (2MB)     Hole polygon data library (all courses)
-Banks 48–79   (2MB)     Pre-rendered screens (intro, scorecard, NUFLI tee shots)
+Banks 16–19   (256KB)   Tree/vegetation bitmap stamp library
+Banks 20–24   (320KB)   Pre-rendered AFLI tee shots (18 holes × ~17KB)
+Banks 25–47   (1.4MB)   Hole polygon data library (all courses)
+Banks 48–79   (2MB)     Pre-rendered screens (intro, scorecard, etc.)
 Banks 80–127  (3MB)     Golfer animation frames, sprite sets
 Banks 128–191 (4MB)     Music, SID data, sound effects
 Banks 192–255 (4MB)     Additional courses, expansion content
 ```
 
-One special case: the tee shot view for each hole is pre-rendered at **NUFLI quality** (32KB, near-photographic) for maximum first impression.
+Tee shot views are pre-rendered at **AFLI quality** (~17KB per hole) at build time via retropixels, giving maximum first impression per hole. NUFLIX tee shots (near-photographic, ~32KB) are a v2 upgrade option.
 
 ---
 
@@ -221,16 +228,20 @@ With REU target: `oscar64 -O2 -tm=reu -o game.prg main.c`
 
 These are settled — don't revisit without good reason:
 
-1. **AFLI display mode** (not multicolor bitmap, not hires bitmap)
-2. **Sky = REU panorama + column offset** (not rendered, not pre-stored per-position)
-3. **Ground = real-time C polygons at 48MHz turbo** (not pre-rendered, not tile-based)
-4. **Painter's algorithm** for polygon depth sorting (back-to-front fill)
-5. **Trees = billboard sprites** projected through same transform as ground
-6. **Sprite budget state machine** — bake/restore pattern using REU for background storage
-7. **No real courses** — procedural generation with seeded PRNG
-8. **Biome system** for visual variety (sky panorama + color palette per biome)
-9. **Tee shot = NUFLI pre-rendered** for maximum first impression per hole
-10. **Oscar64 C for all 3D math** — debuggable on PC, portable to C64
+1. **AFLI display mode for gameplay** — 320×200 hires, 2 colors per 8×1 strip. CPU and sprites free for game logic.
+2. **NUFLIX for static screens only** — title, scorecard, beauty views. Consumes 100% CPU + all sprites. Not usable during gameplay.
+3. **Sky = REU panorama + column offset** (not rendered, not pre-stored per-position)
+4. **Ground = real-time C polygons at 48MHz turbo** with terrain-specific fill patterns (not pre-rendered, not tile-based)
+5. **Painter's algorithm** for polygon depth sorting (back-to-front fill)
+6. **Trees = bitmap stamps** composited into AFLI bitmap during per-shot render (NOT billboard sprites — revised from original design)
+7. **Sprite budget: all 8 sprites for gameplay only** — no sprites for trees. Bake/restore pattern using REU for background storage.
+8. **No real courses** — procedural generation with seeded PRNG
+9. **Biome system** for visual variety (sky panorama + color palette per biome)
+10. **Tee shot = AFLI pre-rendered at build time** via retropixels (~17KB per hole). NUFLIX tee shots deferred to v2.
+11. **Oscar64 C for all 3D math** — debuggable on PC, portable to C64
+12. **Static camera during ball flight** — ball sprite arcs over frozen bitmap, scene redraws after landing
+13. **Fill patterns for terrain** — Oscar64's NineShadesOfGrey + custom patterns for fairway/rough/bunker/water differentiation
+14. **retropixels for AFLI asset pipeline** — fully scriptable PNG→AFLI conversion (Node.js CLI)
 
 ---
 
@@ -238,18 +249,25 @@ These are settled — don't revisit without good reason:
 
 Questions not yet resolved — flag these for discussion:
 
-1. Does the ground redraw on every aim rotation, or only on shot completion?
+1. Does the ground redraw on every aim rotation, or only on shot completion? (Sky scrolls during aiming — decided. Ground frequency still open.)
 2. Does the green use the same polygon system or a dedicated height-map for slope?
-3. Ball flight arc — sprites or bitmap overlay?
-4. Weather variation — static per round or dynamic between holes?
-5. FLI bug (leftmost 24px) — UI panel or raster-split to black?
-6. How many trees per hole in world space (multiplexer limit: ~50 on screen)?
-7. Golfer idle animation during aiming — costs 3 sprite slots if enabled
-8. Flag animation frame count and wind-speed-driven rate
-9. Course generator language — Python (fast iteration) vs C (shared math)?
-10. How many biomes ship with v1?
-11. Procedural vs curated holes — all seeded, or mixed with hand-crafted?
-12. Expose seed values to players for community course sharing?
+3. Weather variation — static per round or dynamic between holes?
+4. FLI bug (leftmost 24px) — UI panel or raster-split to black?
+5. Golfer idle animation during aiming — costs 3 sprite slots if enabled
+6. Flag animation frame count and wind-speed-driven rate
+7. Course generator language — Python (fast iteration) vs C (shared math)?
+8. How many biomes ship with v1?
+9. Procedural vs curated holes — all seeded, or mixed with hand-crafted?
+10. Expose seed values to players for community course sharing?
+11. Ball shadow — sprite (1 slot) or darkened bitmap pixels? Deferred for v1.
+12. Tree reflections in water — inverted darker stamps before water dither? Deferred to v1 enhancement or v2.
+13. Stamp library biome coverage — full matrix (6 types × 6 biomes × 5 bands) vs. reduced set for v1?
+14. retropixels quality validation — test with golf-specific imagery (sky gradients, greens)
+
+Resolved (previously open):
+- ~~Ball flight arc — sprites or bitmap overlay?~~ → Ball is a sprite over static bitmap.
+- ~~Tree count per hole (multiplexer limit)?~~ → Trees are bitmap stamps; no multiplexer limit.
+- ~~Tee shot display mode?~~ → AFLI pre-rendered for v1. NUFLIX deferred to v2.
 
 ---
 
