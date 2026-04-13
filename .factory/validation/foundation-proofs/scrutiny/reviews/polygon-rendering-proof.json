@@ -1,0 +1,26 @@
+{
+  "featureId": "polygon-rendering-proof",
+  "reviewedAt": "2026-04-13T16:54:22.851067+00:00",
+  "commitId": "e9b8bb5",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Implementation in commit e9b8bb5 matches the feature requirements: it adds src/c64/game/polygon_test.c, uses <gfx/vector3d.h> and <gfx/bitmap.h>, defines 7 terrain polygons, projects with vec3_project, sorts by average depth (painter's algorithm), renders with bm_polygon_fill, enables hires bitmap mode, and draws the required title text. Handoff/transcript evidence shows successful compilation to build/polygon_test.prg.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "skills",
+      "observation": "The c64-proof-writer skill does not document the known Oscar64 mat4_make_view bug, even though this feature encountered it and had to implement a workaround.",
+      "evidence": "Handoff suggestedChanges requests adding this gotcha (handoffs/2026-04-13T16-39-19-207Z__polygon-rendering-proof__c284d46d-4c00-4afd-afd4-8ea91b311841.json:58), while .factory/skills/c64-proof-writer/SKILL.md has no mat4_make_view guidance."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Shared library docs are internally inconsistent on view-matrix guidance: architecture still instructs mat4_make_view, while environment marks it broken and prescribes a manual workaround.",
+      "evidence": ".factory/library/architecture.md:48 says 'Build view matrix with `mat4_make_view`'; .factory/library/environment.md:26 says mat4_make_view is broken and to use build_view_matrix() workaround."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Reviewed polygon-rendering-proof for foundation-proofs using the feature entry, worker transcript skeleton, handoff, and commit diff. Result: pass with no code defects found for the requested scope; two shared-state documentation gaps were noted."
+}

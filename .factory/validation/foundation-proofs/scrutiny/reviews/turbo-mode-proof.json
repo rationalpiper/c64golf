@@ -1,0 +1,26 @@
+{
+  "featureId": "turbo-mode-proof",
+  "reviewedAt": "2026-04-13T16:53:29.608590+00:00",
+  "commitId": "e8adee8d7156dde4e0937f809d57237b8889b01c",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "pass",
+  "codeReview": {
+    "summary": "Implementation matches feature scope: `src/c64/game/turbo_test.c` renders a 5-polygon hires scene at 1MHz and again at 48MHz (`$D031=15`), measures ticks via CIA timers, restores 1MHz (`$D031=0`), and prints both timing values plus speedup/pass status. Handoff evidence shows successful compilation to `build/turbo_test.prg` with exit code 0 and non-zero output size.",
+    "issues": []
+  },
+  "sharedStateObservations": [
+    {
+      "area": "knowledge",
+      "observation": "Library docs are internally inconsistent about view-matrix setup: architecture guidance still says to use `mat4_make_view`, while environment guidance says this API is broken and requires a manual view-matrix workaround.",
+      "evidence": ".factory/library/architecture.md (Perspective Projection Pipeline step 2) vs .factory/library/environment.md (\"mat4_make_view is broken\" note). Worker transcript shows explicit workaround reasoning and custom `build_view_matrix` implementation in this feature."
+    },
+    {
+      "area": "knowledge",
+      "observation": "Shared guidance for CIA timing is incomplete for long measurements: AGENTS.md documents only 16-bit Timer A usage, but this feature needed 32-bit timing via Timer B underflow counting to avoid overflow during 1MHz polygon rendering.",
+      "evidence": "AGENTS.md \"CIA Timer\" section only covers Timer A start/stop and `elapsed = start - current`; worker transcript skeleton for session 26ba08a3-fb4d-462f-b82f-70c75639a129 contains extended design reasoning for cascaded Timer A+B measurement."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "PASS. The turbo proof implementation and compile evidence satisfy the requested scope and contract-facing behaviors for this feature; no blocking or non-blocking code defects were identified in the reviewed commit."
+}

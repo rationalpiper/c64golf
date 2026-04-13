@@ -19,6 +19,7 @@ Environment variables, external dependencies, and setup notes.
 ## Oscar64 Installation Notes
 
 - Program Files directory requires elevated PowerShell for updates (Start-Process -Verb RunAs)
+- If MSI execution is blocked by local policy, use the release zip as fallback: extract to a temp folder, then copy into `C:\Program Files\oscar64` from an elevated PowerShell session
 - Future option: install to user-writable directory to avoid elevation requirement
 
 ## Oscar64 Known Bugs
@@ -40,3 +41,8 @@ Environment variables, external dependencies, and setup notes.
 - **C64 Ultimate** with 16MB REU, 48MHz turbo support, HDMI output
 - **USB stick** for .prg deployment
 - No VICE emulator available for advanced feature testing
+
+## Shell / Script Portability
+
+- `.factory/init.sh` is bash-based and will not run on this Windows setup when `/bin/bash` is unavailable.
+- Use equivalent PowerShell checks when needed (verify `C:\Program Files\oscar64\bin\oscar64.exe` exists, ensure `build\` directory exists).

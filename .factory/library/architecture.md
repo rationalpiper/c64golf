@@ -45,12 +45,16 @@ Oscar64 C source (.c)
 
 **Perspective Projection Pipeline (polygon_test):**
 1. Define 3D polygon vertices in world space
-2. Build view matrix with `mat4_make_view`
+2. Build view matrix with a manual `build_view_matrix()` helper (do not use `mat4_make_view` in Oscar64 v1.32.271)
 3. Build projection matrix with `mat4_make_perspective`
 4. Multiply view × projection → combined matrix
 5. Project each vertex with `vec3_project`
 6. Sort polygons by depth (painter's algorithm — back to front)
 7. Fill each polygon with `bm_polygon_fill` into hires bitmap
+
+**Timing Measurement (turbo_test):**
+- For longer render spans, use cascaded CIA1 timers (Timer A underflow counted by Timer B) to avoid 16-bit overflow.
+- Keep display/reporting logic in 1MHz mode after writing `0` to `$D031`.
 
 **Turbo Mode (turbo_test):**
 - Enable: `*(volatile char*)0xD031 = 15;` (48MHz)

@@ -1,0 +1,33 @@
+{
+  "featureId": "reu-dma-proof",
+  "reviewedAt": "2026-04-13T16:54:35.311312Z",
+  "commitId": "a19bf59063eb256d1e13d56be7b33e21a68acf3c",
+  "transcriptSkeletonReviewed": true,
+  "diffReviewed": true,
+  "status": "fail",
+  "codeReview": {
+    "summary": "Implementation covers the 1KB round-trip checks for bank 0 and bank 1 and compiles, but REU detection does not satisfy the contract requirement to read $DF00 status before issuing any DMA commands.",
+    "issues": [
+      {
+        "file": "src/c64/game/reu_test.c",
+        "line": 162,
+        "severity": "blocking",
+        "description": "REU presence detection calls reu_count_pages(), which performs REU DMA store/load operations before presence is confirmed. VAL-REU-005 requires checking $DF00 status first and only then proceeding with DMA; current behavior issues DMA in the detect path (see C:\\Program Files\\oscar64\\include\\c64\\reu.c:8-9,14-15)."
+      }
+    ]
+  },
+  "sharedStateObservations": [
+    {
+      "area": "conventions",
+      "observation": "Mission guidance says REU access should use direct register writes, but this feature uses Oscar64's <c64/reu.h> wrapper API. Guidance should explicitly state whether wrapper APIs are allowed to avoid ambiguity across workers.",
+      "evidence": "AGENTS.md:43 says direct pointer writes to $DF00-$DF0A; implementation uses wrapper include at src/c64/game/reu_test.c:47."
+    },
+    {
+      "area": "skills",
+      "observation": "The c64-proof-writer skill's API checklist omits REU headers, causing REU tasks to require ad-hoc discovery of <c64/reu.h>. Add REU-specific header guidance when feature scope includes REU DMA.",
+      "evidence": "SKILL.md Step 2 lists vic/vector3d/bitmap/fixmath/conio only (lines 29-33); handoff skillFeedback requests adding note about <c64/reu.h> discovery (handoff lines 46-47)."
+    }
+  ],
+  "addressesFailureFrom": null,
+  "summary": "Review failed due to a contract-level mismatch in REU detection sequencing: DMA is attempted during detection instead of first reading $DF00 status. Compile evidence and bank transfer logic are otherwise present."
+}
