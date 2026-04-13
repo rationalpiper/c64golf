@@ -260,16 +260,30 @@ The golfer is standing still. The flag is animating. The player is rotating thei
 
 ### Phase 2: Swing Animation
 
-The golfer is animating through the swing sequence. The flag can freeze — the player's eyes are on the golfer and power meter.
+The golfer is animating through the swing sequence using 6 hardware sprites (matching Leaderboard's proven 6-sprite approach). The flag can freeze — the player's eyes are on the golfer and power meter. The swing has two sub-phases:
+
+**Sub-phase 2a: Pre-contact (frames 0–~20)**
 
 | Element | Approach | Sprites |
 |---|---|---|
-| Golfer (animating, 3 parts) | 3 sprites (shirt/hat, trousers, club) | 3 |
+| Golfer (animating, 6 parts) | 6 sprites (2 per color layer: shirt/hat, trousers, arms/club — upper + lower) | 6 |
 | Flag (frozen mid-wave) | Baked into bitmap temporarily | 0 |
 | Aim cursor | Removed | 0 |
 | Ball (at address position) | Baked into bitmap | 0 |
 
-**Total sprites used: 3. Free: 5.**
+**Total sprites used: 6. Free: 2.**
+
+**Sub-phase 2b: Post-contact (frames ~20–39)**
+
+| Element | Approach | Sprites |
+|---|---|---|
+| Golfer (animating, 6 parts) | 6 sprites (follow-through animation) | 6 |
+| Ball (launched) | Sprite | 1 |
+| Flag | Baked into bitmap | 0 |
+
+**Total sprites used: 7. Free: 1.**
+
+There is no "contact overlap" crisis — the ball launches from a freed sprite slot or uses one of the 2 remaining free sprites available during the pre-contact sub-phase.
 
 **Visual focus:** Golfer animation is the entire focus. Rotoscoped swing is the star of this phase.
 
@@ -291,8 +305,6 @@ The golfer is frozen post-swing and baked into bitmap. The ball is the only movi
 
 **Visual focus:** Ball flight across the static course bitmap. The ball shadow decision is deferred — could be a sprite (1 additional slot) or darkened bitmap pixels beneath the ball's projected ground position. Not committed for v1.
 
-**Tightest moment (contact overlap):** Golfer (3 sprites) + Ball (1 sprite) = 4 used, 4 free. This occurs only at the instant of club contact before the golfer is baked back into bitmap.
-
 ---
 
 ### Phase 4: View Transition (Between Shots)
@@ -308,15 +320,15 @@ Screen is fading or transitioning. The REU DMA fetch and polygon render are runn
 
 ### Sprite Budget Summary
 
-| Phase | Golfer | Ball | Flag | Cursor/UI | Total Used | Free |
+| Phase | Golfer | Ball | Flag | Cursor | Other | Free |
 |---|---|---|---|---|---|---|
-| Aiming | 0 (baked) | 0 (baked) | 1 | 2–3 | 3–4 | 4–5 |
-| Swing | 3 | 0 (baked) | 0 (baked) | 0 | 3 | 5 |
-| Contact overlap | 3 | 1 | 0 (baked) | 0 | 4 | 4 |
-| Ball flight | 0 (baked) | 1 | 0–1 | 0 | 1–2 | 6–7 |
-| Transition | 0 | 0 | 0 | 0 | 0 | 8 |
+| Aiming | 0 (baked) | 0 (baked) | 1 | 1 | 1 | 5 |
+| Swing (pre-contact) | 6 | 0 (baked) | 0 (baked) | 0 | 0 | 2 |
+| Swing (post-contact) | 6 | 1 | 0 (baked) | 0 | 0 | 1 |
+| Ball flight | 0 (baked) | 1 | 0–1 | 0 | 0 | 6–7 |
+| View transition | 0 | 0 | 0 | 0 | 0 | 8 |
 
-With trees as bitmap stamps, the sprite budget is dramatically simplified. No multiplexer needed. No raster IRQ conflicts with AFLI. Every sprite is a gameplay element with clear purpose.
+The golfer uses 6 hardware sprites during the swing (matching Leaderboard's proven approach): 2 sprites per color layer (upper body + lower body stacked vertically for each of 3 colors). With trees as bitmap stamps, the sprite budget is dramatically simplified. No multiplexer needed. No raster IRQ conflicts with AFLI. Every sprite is a gameplay element with clear purpose.
 
 ---
 
@@ -513,7 +525,7 @@ At 48MHz turbo: equivalent of ~943,488 cycles per frame for non-display computat
 | 50-polygon projection + fill | ~200,000 | Per shot, not per frame |
 | Tree stamp compositing (20–40 trees) | ~100,000 | Per shot, not per frame |
 | Sky column DMA fetch | ~15,000 | Per aim update |
-| Sprite positioning (gameplay only) | ~500 | Per frame during aiming (3–4 sprites max) |
+| Sprite positioning (gameplay only) | ~500 | Per frame during aiming (3 sprites max); ~1000 during swing (6–7 sprites) |
 | Physics / ball flight calc | ~50,000 | Per shot |
 
 Ground rendering and tree stamp compositing happen **once per shot**, not per frame. During aiming, only the sky panorama offset changes and a few gameplay sprites are repositioned — extremely cheap at 50Hz. No sprite multiplexer overhead since trees are in the bitmap.
@@ -847,7 +859,7 @@ retropixels was last maintained January 2024 but is stable — AFLI is a well-de
 
 4. **FLI bug mitigation:** UI panel on left edge (Leaderboard style), or raster-split that section to solid color?
 
-5. **Golfer idle animation:** When the golfer is baked into the bitmap during aiming, does he animate at all (breathing, fidgeting)? Even a subtle idle animation would require the sprite to remain active and costs 3 sprite slots.
+5. **Golfer idle animation:** When the golfer is baked into the bitmap during aiming, does he animate at all (breathing, fidgeting)? Even a subtle idle animation would require the sprite to remain active and costs 6 sprite slots.
 
 6. **Flag animation fidelity:** The flag blowing in the wind during aiming is a nice visual touch. How many frames of animation, and does wind speed/direction affect the animation rate?
 

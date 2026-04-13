@@ -55,13 +55,13 @@ No sprites used for trees. All 8 dedicated to gameplay:
 
 | Phase | Golfer | Ball | Flag | Cursor | Other | Free |
 |-------|--------|------|------|--------|-------|------|
-| Aiming | 0 (baked) | 0 (baked) | 1 | 1 | 1-2 | 4-5 |
-| Swing | 3 | 0 | 0 (baked) | 0 | 0 | 5 |
-| Contact overlap | 3 | 1 | 0 | 0 | 0 | 4 |
+| Aiming | 0 (baked) | 0 (baked) | 1 | 1 | 1 | 5 |
+| Swing (pre-contact) | 6 | 0 (baked) | 0 (baked) | 0 | 0 | 2 |
+| Swing (post-contact) | 6 | 1 | 0 (baked) | 0 | 0 | 1 |
 | Ball flight | 0 (baked) | 1 | 0-1 | 0 | 0 | 6-7 |
 | View transition | 0 | 0 | 0 | 0 | 0 | 8 |
 
-Ball flight: static scene, ball sprite arcs across frozen bitmap, scene redraws at landing.
+Golfer uses 6 sprites during swing (matching Leaderboard's proven approach): 2 per color layer (upper + lower body stacked vertically for shirt/hat, trousers, arms/club). ~24x42 pixel figure. Ball flight: static scene, ball sprite arcs across frozen bitmap, scene redraws at landing.
 
 ## Ground Polygon Texturing
 

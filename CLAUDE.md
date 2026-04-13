@@ -146,15 +146,15 @@ Flowers and small vegetation use the same technique with smaller stamps (8×8 or
 
 **Nothing is a sprite unless it is moving.** Stationary elements are baked into the bitmap; when they need to move again, the clean background is DMA-restored from REU.
 
-| Phase | Golfer | Ball | Flag | Cursor/UI | Total Used | Free |
+| Phase | Golfer | Ball | Flag | Cursor | Other | Free |
 |---|---|---|---|---|---|---|
-| Aiming | 0 (baked) | 0 (baked) | 1 (animated) | 2–3 | 3–4 | 4–5 |
-| Swing | 3 (animating) | 0 (baked) | 0 (baked) | 0 | 3 | 5 |
-| Contact overlap | 3 | 1 | 0 (baked) | 0 | 4 | 4 |
-| Ball flight | 0 (baked) | 1 | 0–1 | 0 | 1–2 | 6–7 |
+| Aiming | 0 (baked) | 0 (baked) | 1 | 1 | 1 | 5 |
+| Swing (pre-contact) | 6 | 0 (baked) | 0 (baked) | 0 | 0 | 2 |
+| Swing (post-contact) | 6 | 1 | 0 (baked) | 0 | 0 | 1 |
+| Ball flight | 0 (baked) | 1 | 0–1 | 0 | 0 | 6–7 |
 | View transition | 0 | 0 | 0 | 0 | 0 | 8 |
 
-The golfer uses 3 sprites during the swing (shirt/hat, trousers, club) — rotoscoped animation from real video footage, matching Leaderboard's technique. Ball/flag are baked into bitmap when stationary; sprite only when moving. Ball flight uses a static scene — the ball sprite arcs across a frozen bitmap, and the scene redraws after landing. Ball shadow: deferred — could be sprite (1 slot) or darkened bitmap pixels.
+The golfer uses 6 sprites during the swing — 2 per color layer (upper body + lower body stacked vertically for shirt/hat, trousers, arms/club), matching Leaderboard's proven 6-sprite approach. The golfer figure is ~24×42 pixels tall. The swing has two sub-phases: pre-contact (6 golfer, 0 ball, 2 free) and post-contact (6 golfer, 1 ball, 1 free). Ball/flag are baked into bitmap when stationary; sprite only when moving. Ball flight uses a static scene — the ball sprite arcs across a frozen bitmap, and the scene redraws after landing. Ball shadow: deferred — could be sprite (1 slot) or darkened bitmap pixels.
 
 ---
 
@@ -234,7 +234,7 @@ These are settled — don't revisit without good reason:
 4. **Ground = real-time C polygons at 48MHz turbo** with terrain-specific fill patterns (not pre-rendered, not tile-based)
 5. **Painter's algorithm** for polygon depth sorting (back-to-front fill)
 6. **Trees = bitmap stamps** composited into AFLI bitmap during per-shot render (NOT billboard sprites — revised from original design)
-7. **Sprite budget: all 8 sprites for gameplay only** — no sprites for trees. Bake/restore pattern using REU for background storage.
+7. **Sprite budget: all 8 sprites for gameplay only** — no sprites for trees. Golfer uses 6 sprites during swing (matching Leaderboard). Bake/restore pattern using REU for background storage.
 8. **No real courses** — procedural generation with seeded PRNG
 9. **Biome system** for visual variety (sky panorama + color palette per biome)
 10. **Tee shot = AFLI pre-rendered at build time** via retropixels (~17KB per hole). NUFLIX tee shots deferred to v2.
@@ -253,7 +253,7 @@ Questions not yet resolved — flag these for discussion:
 2. Does the green use the same polygon system or a dedicated height-map for slope?
 3. Weather variation — static per round or dynamic between holes?
 4. FLI bug (leftmost 24px) — UI panel or raster-split to black?
-5. Golfer idle animation during aiming — costs 3 sprite slots if enabled
+5. Golfer idle animation during aiming — costs 6 sprite slots if enabled
 6. Flag animation frame count and wind-speed-driven rate
 7. Course generator language — Python (fast iteration) vs C (shared math)?
 8. How many biomes ship with v1?
