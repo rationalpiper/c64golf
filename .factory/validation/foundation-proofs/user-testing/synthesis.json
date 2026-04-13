@@ -1,0 +1,84 @@
+{
+  "milestone": "foundation-proofs",
+  "round": 1,
+  "status": "fail",
+  "assertionsSummary": {
+    "total": 18,
+    "passed": 4,
+    "failed": 0,
+    "blocked": 14
+  },
+  "passedAssertions": [
+    "VAL-TOOL-001",
+    "VAL-TOOL-002",
+    "VAL-3D-001",
+    "VAL-CROSS-001"
+  ],
+  "failedAssertions": [],
+  "blockedAssertions": [
+    {
+      "id": "VAL-TOOL-003",
+      "blockedBy": "Blocked pending operator hardware run: deploy build/hello_test.prg via USB on C64U and confirm expected screen output."
+    },
+    {
+      "id": "VAL-3D-002",
+      "blockedBy": "Blocked pending operator hardware run: deploy build/polygon_test.prg and confirm visible perspective polygons and clean background."
+    },
+    {
+      "id": "VAL-3D-003",
+      "blockedBy": "Blocked pending operator hardware run: observe and confirm overlapping polygon layering on C64U."
+    },
+    {
+      "id": "VAL-3D-004",
+      "blockedBy": "Blocked pending operator hardware run: confirm hires bitmap characteristics on C64U display."
+    },
+    {
+      "id": "VAL-TURBO-001",
+      "blockedBy": "Blocked pending operator hardware run: execute build/turbo_test.prg on C64U and confirm no crash/hang after turbo enable."
+    },
+    {
+      "id": "VAL-TURBO-002",
+      "blockedBy": "Blocked pending operator hardware run: record displayed 1MHz/48MHz ticks and speedup ratio from C64U screen."
+    },
+    {
+      "id": "VAL-TURBO-003",
+      "blockedBy": "Blocked pending operator hardware run: verify both timing lines are shown and readable on C64U."
+    },
+    {
+      "id": "VAL-TURBO-004",
+      "blockedBy": "Blocked pending operator hardware run: confirm stable display and readable text after $D031 is reset to 0."
+    },
+    {
+      "id": "VAL-REU-001",
+      "blockedBy": "Blocked pending operator hardware run: run build/reu_test.prg and confirm program proceeds through stash phase."
+    },
+    {
+      "id": "VAL-REU-002",
+      "blockedBy": "Blocked pending operator hardware run: confirm fetch round-trip reports success on C64U."
+    },
+    {
+      "id": "VAL-REU-003",
+      "blockedBy": "Blocked pending operator hardware run: verify 1024-byte round-trip integrity message on C64U."
+    },
+    {
+      "id": "VAL-REU-004",
+      "blockedBy": "Blocked pending operator hardware run: confirm non-zero bank test result (bank 1+) is OK on screen."
+    },
+    {
+      "id": "VAL-REU-005",
+      "blockedBy": "Blocked pending operator hardware run: confirm displayed 'REU STATUS: $XX' and correct detected/not-detected branch on C64U."
+    },
+    {
+      "id": "VAL-CROSS-002",
+      "blockedBy": "Blocked pending operator hardware run: load hello_test, polygon_test, turbo_test, and reu_test individually in varied order and confirm each runs correctly."
+    }
+  ],
+  "appliedUpdates": [
+    {
+      "target": "user-testing.md",
+      "description": "Added flow validator guidance sections for command-line and c64u-manual surfaces to codify isolation boundaries and hardware evidence handling.",
+      "source": "setup"
+    }
+  ],
+  "previousRound": null
+}

@@ -39,3 +39,17 @@ Testing surface, tools, and resource cost classification.
 Rationale: Testing is sequential on a single physical C64U device. Only one .prg can run at a time. The user loads and tests one program, reports results, then moves to the next.
 
 No parallelization is possible for hardware validation. Compilation can be parallelized on the Windows host but the bottleneck is hardware testing.
+
+## Flow Validator Guidance: command-line
+
+- Isolation boundary: repository working tree only (`C:\Users\marco\Desktop\c64-projects\c64golf`).
+- Allowed operations: read sources, run Oscar64 compile/version commands, inspect generated `.prg` artifacts in `build/`.
+- Do not modify gameplay/business logic files; validation should be read/execute-only unless recording report artifacts.
+- Do not depend on manual C64U observations when validating command-line assertions.
+
+## Flow Validator Guidance: c64u-manual
+
+- Isolation boundary: physical C64 Ultimate hardware validation path documented in this file.
+- Automated validator limitation: cannot directly interact with C64U hardware in this environment.
+- Treat hardware-only assertions as blocked unless explicit user-provided C64U evidence exists in mission artifacts.
+- Do not fabricate manual results; record concrete blocker details and required operator actions (USB deploy + screen confirmation).

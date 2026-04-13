@@ -1,0 +1,143 @@
+﻿{
+    "groupId":  "command-line",
+    "testedAt":  "2026-04-13T13:13:21.7320110-04:00",
+    "isolation":  {
+                      "scope":  "Repository working tree and mission artifacts only",
+                      "repoRoot":  "C:\\Users\\marco\\Desktop\\c64-projects\\c64golf",
+                      "missionDir":  "C:\\Users\\marco\\.factory\\missions\\19497388-26ae-429b-b1df-ae631e36b080",
+                      "hardwareInteraction":  "none",
+                      "mode":  "command-line validation only"
+                  },
+    "toolsUsed":  [
+                      "PowerShell",
+                      "Oscar64 CLI",
+                      "artifact checks"
+                  ],
+    "assertions":  [
+                       {
+                           "id":  "VAL-TOOL-001",
+                           "title":  "Oscar64 latest version installed",
+                           "status":  "pass",
+                           "steps":  [
+                                         {
+                                             "action":  "Invoke oscar64 with no arguments",
+                                             "expected":  "Usage/help prints without errors",
+                                             "observed":  "Usage text printed and process exited with code 0"
+                                         },
+                                         {
+                                             "action":  "Read oscar64 executable metadata",
+                                             "expected":  "Version is v1.32.271 or newer",
+                                             "observed":  "ProductVersion reported as 1.32.271.0"
+                                         }
+                                     ],
+                           "evidence":  {
+                                            "terminalSnapshots":  [
+                                                                      "foundation-proofs/command-line/VAL-TOOL-001-oscar64-noargs.txt",
+                                                                      "foundation-proofs/command-line/VAL-TOOL-001-version-info.json"
+                                                                  ],
+                                            "artifacts":  "oscar64 executable metadata confirms required version threshold met",
+                                            "network":  "none"
+                                        },
+                           "issues":  null
+                       },
+                       {
+                           "id":  "VAL-TOOL-002",
+                           "title":  "Minimal program compiles to .prg",
+                           "status":  "pass",
+                           "steps":  [
+                                         {
+                                             "action":  "Inspect hello_test source",
+                                             "expected":  "Includes \u003cc64/vic.h\u003e, sets colors, prints text",
+                                             "observed":  "Source checks matched include and VIC/text operations"
+                                         },
+                                         {
+                                             "action":  "Compile hello_test.c with Oscar64",
+                                             "expected":  "Exit code 0 and non-zero build/hello_test.prg",
+                                             "observed":  "Exit code 0; build/hello_test.prg exists at 401 bytes"
+                                         }
+                                     ],
+                           "evidence":  {
+                                            "terminalSnapshots":  [
+                                                                      "foundation-proofs/command-line/VAL-TOOL-002-source-check.txt",
+                                                                      "foundation-proofs/command-line/VAL-CROSS-001-compile-hello_test.txt",
+                                                                      "foundation-proofs/command-line/compile-summary.json"
+                                                                  ],
+                                            "artifacts":  "build/hello_test.prg size 401 bytes (non-zero)",
+                                            "network":  "none"
+                                        },
+                           "issues":  null
+                       },
+                       {
+                           "id":  "VAL-3D-001",
+                           "title":  "Vector3d and bitmap libraries compile",
+                           "status":  "pass",
+                           "steps":  [
+                                         {
+                                             "action":  "Inspect polygon_test source",
+                                             "expected":  "Includes vector3d/bitmap and calls required APIs",
+                                             "observed":  "Found mat4_make_perspective, vec3_project, bm_polygon_fill calls and required includes"
+                                         },
+                                         {
+                                             "action":  "Compile polygon_test.c with Oscar64",
+                                             "expected":  "Exit code 0 and .prg output produced",
+                                             "observed":  "Exit code 0; build/polygon_test.prg exists at 11824 bytes"
+                                         }
+                                     ],
+                           "evidence":  {
+                                            "terminalSnapshots":  [
+                                                                      "foundation-proofs/command-line/VAL-3D-001-source-check.txt",
+                                                                      "foundation-proofs/command-line/VAL-CROSS-001-compile-polygon_test.txt",
+                                                                      "foundation-proofs/command-line/compile-summary.json"
+                                                                  ],
+                                            "artifacts":  "build/polygon_test.prg generated successfully",
+                                            "network":  "none"
+                                        },
+                           "issues":  null
+                       },
+                       {
+                           "id":  "VAL-CROSS-001",
+                           "title":  "All proofs compile from same environment",
+                           "status":  "pass",
+                           "steps":  [
+                                         {
+                                             "action":  "Run sequential Oscar64 compiles from one PowerShell invocation using same oscar64 path",
+                                             "expected":  "All four invocations exit 0 without conflicts",
+                                             "observed":  "hello_test, polygon_test, turbo_test, reu_test all exited 0"
+                                         },
+                                         {
+                                             "action":  "Check resulting build artifacts",
+                                             "expected":  "All four .prg files exist with non-zero size",
+                                             "observed":  "All four .prg files exist: 401, 11824, 10956, 2506 bytes"
+                                         }
+                                     ],
+                           "evidence":  {
+                                            "terminalSnapshots":  [
+                                                                      "foundation-proofs/command-line/VAL-CROSS-001-compile-hello_test.txt",
+                                                                      "foundation-proofs/command-line/VAL-CROSS-001-compile-polygon_test.txt",
+                                                                      "foundation-proofs/command-line/VAL-CROSS-001-compile-turbo_test.txt",
+                                                                      "foundation-proofs/command-line/VAL-CROSS-001-compile-reu_test.txt",
+                                                                      "foundation-proofs/command-line/compile-summary.json"
+                                                                  ],
+                                            "artifacts":  "All required PRG artifacts exist in build/ with non-zero sizes",
+                                            "network":  "none"
+                                        },
+                           "issues":  null
+                       }
+                   ],
+    "frictions":  [
+                      {
+                          "description":  "Oscar64 compile commands emitted no stdout/stderr on successful compiles, so per-compile terminal snapshots were supplemented with explicit summary logs.",
+                          "resolved":  true,
+                          "resolution":  "Recorded compile exit codes and artifact sizes in compile-summary.json and generated per-compile snapshot files.",
+                          "affectedAssertions":  [
+                                                     "VAL-TOOL-002",
+                                                     "VAL-3D-001",
+                                                     "VAL-CROSS-001"
+                                                 ]
+                      }
+                  ],
+    "blockers":  [
+
+                 ],
+    "summary":  "Tested 4 command-line assertions: 4 passed, 0 failed, 0 blocked."
+}

@@ -1,0 +1,351 @@
+{
+  "groupId": "c64u-manual",
+  "testedAt": "2026-04-13T17:21:00Z",
+  "isolation": {
+    "scope": "Mission evidence artifact review only",
+    "repoRoot": "C:\\Users\\marco\\Desktop\\c64-projects\\c64golf",
+    "missionDir": "C:\\Users\\marco\\.factory\\missions\\19497388-26ae-429b-b1df-ae631e36b080",
+    "hardwareInteraction": "none (environment cannot directly operate C64 Ultimate hardware)",
+    "mode": "c64u-manual artifact-based validation"
+  },
+  "toolsUsed": [
+    "Read",
+    "LS",
+    "Glob",
+    "Grep",
+    "manual artifact review"
+  ],
+  "assertions": [
+    {
+      "id": "VAL-TOOL-003",
+      "title": "Minimal program runs on C64U",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review mission evidence for explicit C64U run confirmation of hello_test.prg",
+          "expected": "User-confirmed hardware observation for expected text/colors",
+          "observed": "No confirmation present; related handoff manual check is marked PENDING"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T16-29-43-102Z__oscar64-update-and-hello__015a3b5d-f189-4e10-af32-4eb13ea485af.json"
+        ],
+        "reasoning": "No qualifying manual C64U evidence exists in mission artifacts."
+      },
+      "issues": "Blocked pending operator hardware run: deploy build/hello_test.prg via USB on C64U and confirm expected screen output."
+    },
+    {
+      "id": "VAL-3D-002",
+      "title": "Perspective projection produces visible polygons on clean bitmap",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review mission artifacts for user-confirmed C64U polygon visibility and clean background",
+          "expected": "Manual confirmation for at least 5 visible polygons and clean background",
+          "observed": "No manual confirmation; only expected output text with PENDING hardware check"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T16-39-19-207Z__polygon-rendering-proof__c284d46d-4c00-4afd-afd4-8ea91b311841.json"
+        ],
+        "reasoning": "Hardware assertion cannot be verified without explicit operator observation."
+      },
+      "issues": "Blocked pending operator hardware run: deploy build/polygon_test.prg and confirm visible perspective polygons and clean background."
+    },
+    {
+      "id": "VAL-3D-003",
+      "title": "Painter's algorithm depth ordering correct",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Check artifacts for confirmed overlapping polygon front-over-back ordering",
+          "expected": "Manual confirmation of at least two correct overlap pairs",
+          "observed": "No confirmed overlap observations; manual check remains PENDING"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T16-39-19-207Z__polygon-rendering-proof__c284d46d-4c00-4afd-afd4-8ea91b311841.json"
+        ],
+        "reasoning": "No qualifying user-provided C64U depth-order evidence is present."
+      },
+      "issues": "Blocked pending operator hardware run: observe and confirm overlapping polygon layering on C64U."
+    },
+    {
+      "id": "VAL-3D-004",
+      "title": "Hires bitmap mode active",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Check mission artifacts for confirmed 320x200 hires pixel-sharp display",
+          "expected": "Manual confirmation that polygon output is hires, not character mode",
+          "observed": "No hardware confirmation artifact found; related run is still PENDING"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T16-39-19-207Z__polygon-rendering-proof__c284d46d-4c00-4afd-afd4-8ea91b311841.json"
+        ],
+        "reasoning": "Artifact set contains compile proof only, not manual display verification."
+      },
+      "issues": "Blocked pending operator hardware run: confirm hires bitmap characteristics on C64U display."
+    },
+    {
+      "id": "VAL-TURBO-001",
+      "title": "Turbo mode activates on C64U",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review artifacts for user-confirmed non-crashing turbo enable behavior",
+          "expected": "Manual confirmation that program continues after writing $D031=15",
+          "observed": "No user confirmation; handoff interactive check is PENDING"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T16-43-57-431Z__turbo-mode-proof__26ba08a3-fb4d-462f-b82f-70c75639a129.json"
+        ],
+        "reasoning": "No qualifying manual C64U execution evidence is present."
+      },
+      "issues": "Blocked pending operator hardware run: execute build/turbo_test.prg on C64U and confirm no crash/hang after turbo enable."
+    },
+    {
+      "id": "VAL-TURBO-002",
+      "title": "Measurable performance difference",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review artifacts for reported 1MHz vs 48MHz timing values and ratio",
+          "expected": "User-provided timing values showing significant speedup",
+          "observed": "No reported hardware timing values in mission evidence"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T16-43-57-431Z__turbo-mode-proof__26ba08a3-fb4d-462f-b82f-70c75639a129.json"
+        ],
+        "reasoning": "Speedup assertion depends on live C64U measurements not provided in artifacts."
+      },
+      "issues": "Blocked pending operator hardware run: record displayed 1MHz/48MHz ticks and speedup ratio from C64U screen."
+    },
+    {
+      "id": "VAL-TURBO-003",
+      "title": "Timing values displayed on screen",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Check artifacts for manual readability confirmation of both timing lines",
+          "expected": "User confirms both timing values are visible and readable on C64U",
+          "observed": "No manual readability confirmation present"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T16-43-57-431Z__turbo-mode-proof__26ba08a3-fb4d-462f-b82f-70c75639a129.json"
+        ],
+        "reasoning": "No operator observation artifact confirms on-screen timing output."
+      },
+      "issues": "Blocked pending operator hardware run: verify both timing lines are shown and readable on C64U."
+    },
+    {
+      "id": "VAL-TURBO-004",
+      "title": "Return to 1MHz and display stability",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review artifacts for confirmation of stable display after turbo disable",
+          "expected": "Manual confirmation of no corruption/flicker and continued execution",
+          "observed": "No manual post-disable stability confirmation found"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T16-43-57-431Z__turbo-mode-proof__26ba08a3-fb4d-462f-b82f-70c75639a129.json"
+        ],
+        "reasoning": "Display stability is hardware-observed behavior with no captured user confirmation."
+      },
+      "issues": "Blocked pending operator hardware run: confirm stable display and readable text after $D031 is reset to 0."
+    },
+    {
+      "id": "VAL-REU-001",
+      "title": "REU DMA stash succeeds",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review artifacts for user-confirmed continuation past STASH command",
+          "expected": "Manual confirmation of no crash/hang during stash",
+          "observed": "No user hardware confirmation; manual checks are PENDING"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T17-02-01-522Z__fix-reu-presence-detection__9caf253d-f172-4fb7-8da8-7481852e9401.json"
+        ],
+        "reasoning": "No qualifying manual REU runtime evidence in mission artifacts."
+      },
+      "issues": "Blocked pending operator hardware run: run build/reu_test.prg and confirm program proceeds through stash phase."
+    },
+    {
+      "id": "VAL-REU-002",
+      "title": "REU DMA fetch retrieves correct data",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Check artifacts for user-confirmed PASS/data-match indication after fetch",
+          "expected": "Manual confirmation of successful fetched-data comparison",
+          "observed": "No confirmation of PASS/data match recorded"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T17-02-01-522Z__fix-reu-presence-detection__9caf253d-f172-4fb7-8da8-7481852e9401.json"
+        ],
+        "reasoning": "Runtime data-integrity outcome has not been confirmed by operator evidence."
+      },
+      "issues": "Blocked pending operator hardware run: confirm fetch round-trip reports success on C64U."
+    },
+    {
+      "id": "VAL-REU-003",
+      "title": "Bulk transfer integrity",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review artifacts for 1KB transfer integrity confirmation (e.g., '1024 BYTES OK')",
+          "expected": "Manual confirmation of byte count and integrity success on screen",
+          "observed": "No manual confirmation artifact found"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T17-02-01-522Z__fix-reu-presence-detection__9caf253d-f172-4fb7-8da8-7481852e9401.json"
+        ],
+        "reasoning": "No user-provided C64U observation of bulk-transfer result is present."
+      },
+      "issues": "Blocked pending operator hardware run: verify 1024-byte round-trip integrity message on C64U."
+    },
+    {
+      "id": "VAL-REU-004",
+      "title": "Non-zero REU bank access",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review artifacts for bank 1 (or higher) round-trip success confirmation",
+          "expected": "Manual confirmation that non-zero REU bank test shows OK",
+          "observed": "No manual bank-1 success confirmation in mission artifacts"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T17-02-01-522Z__fix-reu-presence-detection__9caf253d-f172-4fb7-8da8-7481852e9401.json"
+        ],
+        "reasoning": "24-bit REU addressing outcome requires hardware observation not yet provided."
+      },
+      "issues": "Blocked pending operator hardware run: confirm non-zero bank test result (bank 1+) is OK on screen."
+    },
+    {
+      "id": "VAL-REU-005",
+      "title": "REU presence detection",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review artifacts for confirmation of runtime $DF00 detection behavior on C64U",
+          "expected": "Manual confirmation of detected/no-REU path message before DMA",
+          "observed": "Code-level update exists, but no user-run hardware confirmation is recorded"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T17-02-01-522Z__fix-reu-presence-detection__9caf253d-f172-4fb7-8da8-7481852e9401.json"
+        ],
+        "reasoning": "Assertion is hardware/manual and remains unverified without operator confirmation."
+      },
+      "issues": "Blocked pending operator hardware run: confirm displayed 'REU STATUS: $XX' and correct detected/not-detected branch on C64U."
+    },
+    {
+      "id": "VAL-CROSS-002",
+      "title": "All proofs run independently on C64U",
+      "status": "blocked",
+      "steps": [
+        {
+          "action": "Review artifacts for user-confirmed independent execution of all PRGs in any order",
+          "expected": "Manual confirmation each PRG runs regardless of prior load order",
+          "observed": "No load-order test confirmation; handoff notes this check as PENDING"
+        }
+      ],
+      "evidence": {
+        "artifacts": [
+          "foundation-proofs/c64u-manual/manual-evidence-review.json",
+          "handoffs/2026-04-13T16-49-11-506Z__cross-compilation-verification__72e78494-b21c-47bc-83a2-afc0d21b0871.json"
+        ],
+        "reasoning": "No qualifying user hardware evidence confirms independent runtime behavior."
+      },
+      "issues": "Blocked pending operator hardware run: load hello_test, polygon_test, turbo_test, and reu_test individually in varied order and confirm each runs correctly."
+    }
+  ],
+  "frictions": [
+    {
+      "description": "Mission artifacts contain compile-time evidence but no completed manual C64U run confirmations for assigned hardware assertions.",
+      "resolved": false,
+      "resolution": "N/A in this environment; requires physical C64 Ultimate operator execution and reporting.",
+      "affectedAssertions": [
+        "VAL-TOOL-003",
+        "VAL-3D-002",
+        "VAL-3D-003",
+        "VAL-3D-004",
+        "VAL-TURBO-001",
+        "VAL-TURBO-002",
+        "VAL-TURBO-003",
+        "VAL-TURBO-004",
+        "VAL-REU-001",
+        "VAL-REU-002",
+        "VAL-REU-003",
+        "VAL-REU-004",
+        "VAL-REU-005",
+        "VAL-CROSS-002"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "description": "No qualifying manual C64U evidence or user-provided runtime confirmations are present in mission artifacts; all reviewed interactive checks are explicitly marked pending hardware test.",
+      "affectedAssertions": [
+        "VAL-TOOL-003",
+        "VAL-3D-002",
+        "VAL-3D-003",
+        "VAL-3D-004",
+        "VAL-TURBO-001",
+        "VAL-TURBO-002",
+        "VAL-TURBO-003",
+        "VAL-TURBO-004",
+        "VAL-REU-001",
+        "VAL-REU-002",
+        "VAL-REU-003",
+        "VAL-REU-004",
+        "VAL-REU-005",
+        "VAL-CROSS-002"
+      ],
+      "quickFixAttempted": "Reviewed mission evidence directory, handoff JSON files, and progress log for manual confirmations; none were found.",
+      "requiredOperatorSteps": [
+        "Copy build/hello_test.prg, build/polygon_test.prg, build/turbo_test.prg, and build/reu_test.prg to USB storage.",
+        "Load each PRG on physical C64 Ultimate hardware and observe the required assertion-specific visual outputs.",
+        "Record concrete pass/fail outcomes (including displayed timing values for turbo and REU status/data-match messages for REU) and attach them as mission evidence."
+      ]
+    }
+  ],
+  "summary": "Tested 14 c64u-manual assertions via artifact review: 0 passed, 0 failed, 14 blocked due to missing manual C64 Ultimate evidence."
+}
