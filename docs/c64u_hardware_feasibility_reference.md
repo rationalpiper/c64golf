@@ -7,7 +7,7 @@ This document captures what was actually observed on hardware. Treat it as proje
 
 Expected-screen SVG mockups are retired for low-level raster/AFLI diagnostics because they did not match observed hardware behavior. Use VICE screenshots, hardware observations, and concrete stability/artifact notes as the visual baseline instead.
 
-VICE has been calibrated against real hardware for `afli_kernel80_d011_only_probe.prg`: both showed the same stable blue-border/vertical-bar pattern with the large black rectangle in the upper half. The Gate 0A host-side PNG analyzer is now implemented at `src/tools/vice_screenshot_analyzer/analyze_vice_png.py`; it scans exact RGB pixels, reports palette/runs/regions/bars/shift candidates, and produces screenshot diffs. `afli_d011_d012sync_probe.prg` was captured and analyzed in VICE, then checked on real C64U hardware; the hardware image matched the VICE capture and the written analyzer-based description was confirmed accurate. Next AFLI diagnostics should use analyzer reports as the visual ledger before new hardware runs.
+VICE has been calibrated against real hardware for `afli_kernel80_d011_only_probe.prg`: both showed the same stable blue-border/vertical-bar pattern with the large black rectangle in the upper half. The Gate 0A host-side PNG analyzer is now implemented at `src/tools/vice_screenshot_analyzer/analyze_vice_png.py`; it scans exact RGB pixels, reports palette/runs/regions/bars/shift candidates, and produces screenshot diffs. `afli_d011_d012sync_probe.prg` was captured and analyzed in VICE, then checked on real C64U hardware; the hardware image matched the VICE capture and the written analyzer-based description was confirmed accurate. `afli_d011_d012sync_d018_probe.prg`, the combined D012-derived `$D011` plus compact `$D018` probe, also matched VICE on real C64U hardware. Next AFLI diagnostics should use analyzer reports as the visual ledger before new hardware runs.
 
 ## Current Hardware Test Results
 
@@ -63,6 +63,8 @@ VICE has been calibrated against real hardware for `afli_kernel80_d011_only_prob
 | `afli_d011_phase_blocks_probe.prg` | STABLE / FIVE SMALL BLACK BARS | User reported it was stable with five black horizontal bars: three one row high and two two rows high. The center was black/white vertical lines interrupted by the bars. Color bands appeared outside the center toward the top, with a couple slight incorrect-looking offsets, plus two small grey rectangles in the upper half. | Separating phase bands preserves the improved small-artifact behavior but still does not make phase identity clear enough. Next test aligns phase bands to character rows and colors the bitmap attribute rows themselves. |
 | `afli_d011_phase_color_rows_probe.prg` | STABLE / MANY ONE-ROW BLACK BARS | User reported a number of one-row black horizontal bars across the middle. The middle had colored rows and some white. Horizontal color bands appeared on the left and right sides, and both sides had slight flashing that looked like a rapid one-pixel shift at the color-band edges. | The colored row map remained stable but still did not identify a clean fixed phase. The side-edge shimmer suggests the loop-counter phase is not the right abstraction. Next test derives y-scroll from the actual `$D012 & 7` value each line. |
 | `afli_d011_d012sync_probe.prg` | STABLE / MATCHES VICE | VICE capture and real C64U hardware matched. User confirmed the analyzer-based written description was accurate. The screen showed a blue border/background, colored AFLI-like bands/blocks, and persistent black vertical bar structure, but not the same wide black rectangle as the calibrated D011-only failure. | Uses one 80-line compact kernel and writes `$D011 = ($D012 & 7) | $38` for each forced-FLI line. Gate 0A is useful: continue with analyzer-backed comparison across the compact AFLI/raster probe subset before deciding whether to keep tuning or port a known-good FLI/AFLI kernel. |
+| `afli_d011_d012sync_d018_probe.prg` | STABLE / MATCHES VICE | VICE capture and real C64U hardware were identical by user report. Analyzer found no recurrence of the calibrated wide black rectangle, retained a 14-color palette, useful AFLI-like color bands/blocks, and stable vertical bar structure. | The combined compact-kernel path passes the integration gate. Continue compact-kernel work from this combined D012-derived `$D011` + compact `$D018` baseline instead of porting a known-good PAL FLI/AFLI kernel yet. |
+| `afli_8bank_stripe_probe.prg` | STABLE / MATCHES VICE | VICE 20M capture retained a 14-color palette, showed deliberate screen-bank stripe color variation, had low black coverage, no analyzer-detected shifted bands, and did not reproduce the calibrated wide black rectangle. User compared real C64U hardware against the open VICE window and reported it looked identical. | This passes the synthetic 8-screen-bank AFLI stripe gate. Continue compact-kernel work from this exact baseline; next build a left-edge FLI-bug characterization probe, then a hardware-sprite overlay probe. |
 
 ## Required C64U Turbo Setting
 
@@ -443,7 +445,7 @@ Next graphics test:
   - Result: STABLE / MANY ONE-ROW BLACK BARS. Stable with several one-row black horizontal bars across the middle. The middle had colored rows and some white. Left/right horizontal color bands had slight rapid one-pixel edge shifts.
   - Interpretation: phase tests remain stable and small-artifact, but loop-counter phase mapping is still not clean. Derive y-scroll directly from `$D012` next.
   - Build note: starts at raster 58 with 8 forced-FLI lines and 8 normal-display gap lines per phase, so phase rows should be easier to read.
-- New diagnostic to run next:
+- Diagnostic:
   - Source: `src/c64/game/afli_d011_d012sync_probe.c`
   - Build command includes: `-dNUM_IRQS=4`
   - Build output: `build/afli_d011_d012sync_probe.prg`
@@ -451,7 +453,33 @@ Next graphics test:
   - Purpose: use `$D012 & 7` directly instead of a loop-counter phase for each forced-FLI line.
   - Result: STABLE / MATCHES VICE. The hardware screen matched the VICE capture. The analyzer description was accurate: blue border/background, colored AFLI-like bands/blocks, persistent black vertical bar structure, and no recurrence of the same wide black rectangle from the calibrated D011-only failure.
   - Build note: 80-line window starting near raster 58; no `$D018` switching yet.
-- Gate 0A analyzer batch to run next:
+- Diagnostic:
+  - Source: `src/c64/game/afli_d011_d012sync_d018_probe.c`
+  - Build command includes: `-dNUM_IRQS=4`
+  - Build output: `build/afli_d011_d012sync_d018_probe.prg`
+  - USB test file: `afli_d011_d012sync_d018_probe.prg`
+  - Purpose: combine D012-derived `$D011` y-scroll timing with the known-stable compact `$D018` page switching.
+  - VICE/analyzer result: PASS. The 20M-cycle capture at `build/vice_shots/afli_d011_d012sync_d018_probe_20m.png` retained 14 colors, useful AFLI-like bands/blocks, stable vertical bar structure, and no recurrence of the calibrated wide black rectangle.
+  - Hardware result: STABLE / MATCHES VICE. User reported the real C64U screen was identical to the VICE window.
+  - Interpretation: continue compact-kernel work from this combined baseline. The decision rule does not require porting a known-good PAL FLI/AFLI kernel yet.
+- Diagnostic:
+  - Source: `src/c64/game/afli_8bank_stripe_probe.c`
+  - Build command includes: `-dNUM_IRQS=4`
+  - Build output: `build/afli_8bank_stripe_probe.prg`
+  - USB test file: `afli_8bank_stripe_probe.prg`
+  - Purpose: keep the hardware-confirmed compact D012-derived `$D011` plus `$D018` kernel baseline while making the eight AFLI screen RAM banks prove deliberate per-8x1 strip color changes more clearly.
+  - VICE/analyzer result: PASS. The 20M-cycle capture at `build/vice_shots/afli_8bank_stripe_probe_20m.png` retained 14 colors, low black coverage (`2.3974%`), no likely shifted bands, and no calibrated wide black rectangle. The main full-width horizontal regions were the normal top/bottom border/background areas and a thin top marker band, not repeated full-width AFLI-window bars.
+  - Diff result: changed `95.6572%` of pixels versus the calibrated D011-only failure, `48.7171%` versus the previous combined D012/D018 baseline, and `66.2042%` versus the D018-only control, with differences concentrated in the display area for the latter two comparisons.
+  - Hardware result: STABLE / MATCHES VICE. User compared the real C64U screen with the VICE window and reported the hardware result looked identical.
+  - Interpretation: the compact 8-screen-bank stripe path passes Gate 2's current AFLI color-change criterion. Continue compact-kernel tuning from `src/c64/game/afli_8bank_stripe_probe.c`; next useful compact step is a left-edge FLI-bug characterization probe.
+- Next diagnostic to build:
+  - Proposed source: `src/c64/game/afli_left_edge_probe.c`
+  - Baseline source to copy from: `src/c64/game/afli_8bank_stripe_probe.c`
+  - Build command should include: `-dNUM_IRQS=4`
+  - Purpose: characterize the predictable left-edge FLI bug/artifact zone using the hardware-matched compact D012-derived `$D011` plus `$D018` 8-bank stripe kernel. Keep the same 80-line kernel and analyzer workflow, but change the synthetic bitmap/screen-page content to include narrow vertical reference markers across the leftmost 0-40 pixels and several known-safe markers to the right.
+  - Required workflow: capture in VICE at 20M cycles, analyze with `src/tools/vice_screenshot_analyzer/analyze_vice_png.py`, diff against `build/vice_shots/afli_8bank_stripe_probe_20m.png` and the calibrated D011-only failure, deploy to USB only if the VICE result avoids the wide black rectangle, preserves multicolor AFLI-like strip color, and keeps artifacts local/stable.
+  - After hardware match: build a small hardware-sprite overlay probe on top of the same compact kernel. Do not generate SVG mockups and do not make more fixed phase-sweep variants unless a specific new timing question requires it.
+- Gate 0A analyzer batch:
   - `afli_kernel80_d011_only_probe.prg` — calibrated failure baseline.
   - `afli_kernel80_d011_const_probe.prg` — repeated constant `$D011=$3B` control.
   - `afli_kernel80_d018_only_probe.prg` — compact `$D018`-only control.
@@ -503,6 +531,7 @@ The architecture is still feasible, but with sharper boundaries:
 - Software turbo is supported with the correct menu setting.
 - 3D line projection is supported.
 - Filled projected polygon rendering is supported.
-- Terrain-shaped projection is broadly supported but needs visual calibration.
-- AFLI is the next uncertain graphics layer.
-- Two synthetic AFLI/FLI display probes have failed with the same visible symptom: fast flashing and a thick horizontal band scrolling top-to-bottom. The next work should debug raster timing from first principles or port a known-good AFLI/FLI routine.
+- Terrain-shaped projection, painter sorting, and camera/view setup are hardware-supported in standard hires diagnostic mode.
+- AFLI is still the riskiest graphics layer, but it is no longer blocked at the original flashing-raster failure.
+- The current hardware-matched AFLI content baseline is `afli_8bank_stripe_probe.prg`: synthetic 8-screen-bank stripes on the compact D012-derived `$D011` plus `$D018` kernel, VICE/analyzer-confirmed and hardware-matched.
+- The next task is to build `afli_left_edge_probe.prg` from `src/c64/game/afli_8bank_stripe_probe.c` to characterize the left-edge FLI bug/artifact zone with explicit vertical markers in the leftmost 0-40 pixels. Use the same 20M-cycle VICE/analyzer/diff workflow and deploy only if it preserves the current pass criteria. After that hardware match, overlay one or more hardware sprites. Port a known-good PAL FLI/AFLI kernel only if a later compact step reintroduces the wide rectangle, collapses to monochrome, or grows repeated full-width bars.
