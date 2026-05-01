@@ -1,0 +1,384 @@
+# C64 Golf Feasibility Test Plan
+
+**Created:** April 2026  
+**Status:** Active
+
+This plan tests whether the current C64 Golf architecture is practical on real Ultimate 64 hardware. The goal is not to build gameplay yet; it is to prove or falsify the risky assumptions in the smallest useful steps.
+
+For the running hardware-results ledger, see `docs/c64u_hardware_feasibility_reference.md`.
+
+For visual hardware probes, create or provide an expected-screen mockup before the user runs the PRG. The mockup should be simple enough to compare against real hardware at a glance.
+
+## What We Know Now
+
+- Oscar64 v1.32.271 is available locally at `.tools/oscar64/oscar64/bin/oscar64.exe`.
+- Current proof programs compile successfully into `build/`:
+  - `hello_test.prg`
+  - `polygon_test.prg`
+  - `turbo_test.prg`
+  - `reu_test.prg`
+  - `bitmap_probe.prg`
+  - `turbo_probe.prg`
+  - `projection_probe.prg`
+  - `filled_projection_probe.prg`
+  - `terrain_probe.prg`
+  - `terrain_landmark_probe.prg`
+  - `painter_sort_probe.prg`
+  - `camera_view_probe.prg`
+  - `afli_probe.prg`
+  - `afli_probe_asm.prg`
+  - `fli_window_irq_probe.prg`
+  - `rasterirq_bitmap_bars_probe.prg`
+  - `fli_d011_only_irq_probe.prg`
+  - `fli_d011_slots_probe.prg`
+  - `fli_d011_d018_slots_probe.prg`
+  - `d018_sparse_slots_probe.prg`
+  - `d018_preline_slots_probe.prg`
+  - `d018_badline_aligned_probe.prg`
+  - `afli_split_slots_probe.prg`
+  - `afli_split16_slots_probe.prg`
+  - `afli_split32_slots_probe.prg`
+  - `afli_split32_slots_probe_wide.prg`
+  - `afli_split64_slots_probe.prg`
+  - `afli_split80_slots_probe.prg`
+  - `afli_split72_slots_probe.prg`
+  - `afli_split68_slots_probe.prg`
+  - `afli_split80_pre128_probe.prg`
+  - `afli_split66_slots_probe.prg`
+  - `afli_split65_slots_probe.prg`
+  - `afli_kernel80_irq_probe.prg`
+  - `afli_kernel80_d018_only_probe.prg`
+  - `afli_kernel80_d011_only_probe.prg`
+  - `afli_kernel80_d011_const_probe.prg`
+  - `afli_kernel80_d011_phase3_probe.prg`
+  - `afli_kernel32_d011_phase3_probe.prg`
+  - `afli_kernel32_d011_early_probe.prg`
+  - `afli_kernel32_d011_latched_probe.prg`
+- `C:\Users\marco\Desktop\C64u-Projects\c64uos-simplified` is useful prior art. Its current version is Oscar64-based and does not depend on GEOS at runtime.
+- In that project, `src/geos.h` and `src/geos_shim.c` provide no-op compatibility wrappers, while `src/helper_reu_spool.c` performs direct REU register access at `$DF00-$DF0A`.
+- The known-good REU command pattern is:
+  - `$90` = STASH, C64 RAM to REU
+  - `$91` = FETCH, REU to C64 RAM
+  - `$DF02-$DF03` = C64 address
+  - `$DF04-$DF06` = 24-bit REU address
+  - `$DF07-$DF08` = transfer length
+  - `$DF01` = command trigger
+- The simplified C64U OS project records hardware-passing REU detect, round-trip, speed, IRQ, and screen-swap tests. This makes direct REU use a known-good Oscar64 pattern to port into golf.
+- `https://github.com/ReadyOS-C64/ReadyOs` provides additional large-scale REU prior art. It is cc65-based rather than Oscar64-based, so it is not a direct code source, but its runtime design is highly relevant:
+  - ReadyOS recommends a 16MB REU and treats it as the center of the runtime model.
+  - It uses a fixed app window, `$1000-$C5FF`, and stashes/fetches that `$B600` byte region through the REU for app switching.
+  - Its `src/lib/reu_mgr_dma.c` uses direct `$DF01-$DF08` register writes with `$90` STASH and `$91` FETCH.
+  - Its `src/shim/reu.s` documents the full `$DF00-$DF0A` REU register block plus SWAP `$92` and VERIFY `$93`.
+  - Its `verify.py` and `build_support/verify_memory_map.py` show a useful pattern for enforcing memory-map and REU contract invariants from the host side.
+
+## Main Feasibility Risks
+
+1. **Ultimate 64 dependency:** the 48MHz `$D031` turbo assumption is Ultimate 64-specific. If v1 depends on turbo for fast redraws, v1 should target Ultimate 64 first.
+2. **AFLI display reliability:** the raster setup, FLI bug handling, screen-bank switching, and sprite coexistence must work on hardware.
+3. **AFLI render mapping:** polygon fills and bitmap stamps must update both bitmap memory and the correct AFLI screen/color data.
+4. **REU plus AFLI integration:** REU fetch/restore must move complete AFLI regions, not just bitmap bytes.
+5. **Performance budget:** real scene redraws need timing data for polygons, stamps, sky fetches, and background restores.
+6. **Asset format risk:** retropixels AFLI output and the planned REU packing format must match what the runtime display code expects.
+7. **Memory-map contract drift:** as the renderer grows, C64 RAM can quietly collide with AFLI buffers, sprite data, REU staging buffers, or resident routines. ReadyOS handles this with explicit memory-window verification; golf should do the same before integration.
+
+## Feasibility Gates
+
+### Gate 0: Foundation PRGs
+
+**Status:** PARTIAL PASS / FOLLOW-UP REQUIRED
+
+**Purpose:** confirm the local toolchain output runs on the target hardware.
+
+**Tests:**
+- Run `hello_test.prg`.
+- Run `polygon_test.prg`.
+- Run `turbo_test.prg`.
+- Run `reu_test.prg`.
+
+**Pass criteria:**
+- PRGs load and start cleanly from USB or Ultimate menu.
+- Polygon proof visibly renders.
+- Turbo proof shows a clear speed difference and returns safely to 1MHz.
+- REU proof passes detection, round-trip, and bank addressing checks.
+
+**Hardware results as of April 30, 2026:**
+
+| Probe | Result | Notes |
+|---|---|---|
+| `hello_test.prg` | PASS | Ran, accepted keypress, returned to BASIC. Cyan `READY.` after exit is expected. |
+| `reu_test.prg` | PASS | User reported REU test passed. |
+| `bitmap_probe.prg` | PASS | Drew fixed 2D bitmap shapes and intentionally stayed on screen. Confirms hires bitmap + 2D polygon fill. |
+| `turbo_probe.prg` | PASS | After setting C64U Turbo Control to `U64 Turbo Registers`, software turbo via `$D031` measured about `13x-14x` across repeated runs. |
+| `projection_probe.prg` | PASS | Drew a 3D line drawing on hardware. User noted the two horizontal bars above/below the box were asymmetric, extending farther left than right. |
+| `filled_projection_probe.prg` | PASS | Drew three filled projected rectangles. User noted two thinner bars near top/bottom, a larger filled middle rectangle, and that the larger middle rectangle was somewhat to the right of the other two. |
+| `terrain_probe.prg` | PARTIAL PASS | Compared with `docs/mockups/terrain_probe_expected.svg`, user reported the hardware output was close. |
+| `terrain_landmark_probe.prg` first build | PARTIAL/FAIL | Crosses rendered, but letter labels did not; user saw a plus and a one-cell solid white rectangle where labels should be. User also saw a long one-row white bar at the top extending farther left than right. Rebuilt with no text rendering and vector-drawn letters. |
+| `terrain_landmark_probe.prg` vector-label build | PASS | User saw all six labels: `L`, `G`, `R`, `W`, `F`, and `B`. |
+| `terrain_landmark_probe.prg` calibration check | PASS | User confirmed the labels were in the expected regions and the guide lines were usable. |
+| `painter_sort_probe.prg` first build | PARTIAL | User saw `+B` right and likely `+W` left; did not see `F`; mockup made `G` hard/missing. Fairway shape seemed correctly rendered. Rebuilt with black backing boxes behind vector labels. |
+| `painter_sort_probe.prg` green/black build | PASS | User reported it worked and saw `G` plus `WFB`. Painter-sorted overlapping terrain shapes are visible. |
+| `camera_view_probe.prg` | PASS | User reported it worked. Manual camera/view matrix terrain rendering is hardware-validated in standard hires diagnostic mode. |
+| `afli_probe.prg` | FAIL / INFORMATIVE | User saw very fast flashing and a thick horizontal line scrolling top-to-bottom repeatedly. This points to unstable C-loop raster timing rather than a final AFLI verdict. |
+| `afli_probe_asm.prg` | FAIL / INFORMATIVE | User reported a similar result to `afli_probe.prg`: fast flashing and a thick horizontal line scrolling top-to-bottom repeatedly. Inline assembly alone did not fix the FLI/AFLI raster timing. |
+| `fli_window_irq_probe.prg` | FAIL / INFORMATIVE | User reported it still flashed, but the black vertical bar on the left was visible and the moving horizontal line stayed confined to a range in the upper half. |
+| `rasterirq_bitmap_bars_probe.prg` | PARTIAL PASS / MOCKUP WRONG | User reported central horizontal white/black bars of different thicknesses, color bands thicker on the left/right sides, and slight flashing in roughly the far-left 8-pixel vertical column where colors met. It did not show the earlier full-screen flashing. |
+| `fli_d011_only_irq_probe.prg` | FAIL / INFORMATIVE | User saw many vertical black lines as in the mockup, but many more flashing colored horizontal bands from top to bottom. Also saw a small white rectangle moving within a small range in the upper-left portion of the screen. |
+| `fli_d011_slots_probe.prg` | PASS / MOCKUP WRONG | User reported this was the first probe without flashing, scrolling, or similar instability. It showed colored horizontal bars from top to bottom and regular vertical black bars, but not exactly like the mockup. |
+| `fli_d011_d018_slots_probe.prg` | FAIL / CRASH | User reported it crashed straight to BASIC `READY.`. Dense combined `$D011+$D018` slots are unsafe as written. |
+| `d018_sparse_slots_probe.prg` | PASS / VISUAL OFFSETS | User reported the screen was stable. It did not match the mockup: a very thin horizontal line appeared on top of a large black column, and wide horizontal color bands on the right side were slightly offset. |
+| `d018_preline_slots_probe.prg` | PARTIAL / OFFSET PERSISTS | User reported flashing on the lower edge of each color band on the left side. The color bands on the right side were stable but still offset. |
+| `d018_badline_aligned_probe.prg` | PASS / MINOR EDGE ARTIFACT | User reported it was stable with no flashing and seemed expected. Only noted the top white horizontal band missing what looked like one pixel at the left margin, filled by the brown border above. |
+| `afli_split_slots_probe.prg` | PASS / MOCKUP WRONG | User reported it was completely stable with no flashing. The mockup did not match; user saw two horizontal rows of colored squares and a short right-margin bar. User felt it may have been correct. |
+| `afli_split16_slots_probe.prg` | PASS | User reported it was stable and looked correct. Saw four horizontal bars, each a single row of cells with different colored squares, plus one short right-side bar with a few black/red squares. |
+| `afli_split32_slots_probe.prg` | INVALID / INFORMATIVE | User reported it looked identical or nearly identical to the 16-line probe. Map review showed Oscar64's compiled `rasterirq.c` still used default 16-slot scheduler arrays, so the extra slots were not validly scheduled. |
+| `afli_split32_slots_probe_wide.prg` | PASS / MINOR OFFSETS | Corrected rebuild of `afli_split32_slots_probe.c` using Oscar64 `-dNUM_IRQS=66`. User reported it was completely stable and almost perfect, with only a few very minor one-pixel-tall possible offsets roughly 8 pixels wide. |
+| `afli_split64_slots_probe.prg` | PASS / MINOR OFFSETS | User reported it was completely stable, with only a tiny local artifact roughly 3 pixels tall by 8 pixels wide where a color row appeared to start inside another. |
+| `afli_split80_slots_probe.prg` | STABLE / NO RASTER COLOR | User reported it was completely stable, but showed only white and black vertical bars with no color at all. This likely exceeded the practical scaling limit of one rasterirq slot per register write. |
+| `afli_split72_slots_probe.prg` | STABLE / COLOR FLASH THEN MONOCHROME | User reported a brief flash of some colors, then stable black and white vertical bars of different widths. |
+| `afli_split68_slots_probe.prg` | STABLE / COLOR FLASH THEN MONOCHROME | User reported it looked identical to the 72-line result: brief flash with some color, then stable black and white vertical lines. This points to raster high-bit handling because the first failing cleanup row is at raster 128. |
+| `afli_split80_pre128_probe.prg` | STABLE / COLOR FLASH THEN CYAN-MONOCHROME | User reported a brief flash of color, then stable black/cyan vertical lines capped by a thin black horizontal line near the top. This shows the 80-line failure is not only the raster-128 high-bit boundary. |
+| `afli_split66_slots_probe.prg` | STABLE / COLOR FLASH THEN MONOCHROME | User reported a flash of color, then stable black and white vertical lines of different widths. This confirms the practical scheduler limit is below 134 active slots. |
+| `afli_split65_slots_probe.prg` | STABLE / COLOR FLASH THEN MONOCHROME | User reported the same exact result as 66 lines: a flash of color, then stable black and white vertical lines of different widths. This pins the split-slot scheduler ceiling at the passing 64-line/130-active-slot case. |
+| `afli_kernel80_irq_probe.prg` | STABLE / LARGE BLACK RECTANGLE | User reported it was completely stable, but vertical lines were interrupted by a very large black rectangle in the upper half of the screen. |
+| `afli_kernel80_d018_only_probe.prg` | PASS / MINOR TOP MARKER | User reported it was completely stable. Only noticed a very thin horizontal dark-grey bar capping the top of the vertical lines, likely the probe's marker IRQ. |
+| `afli_kernel80_d011_only_probe.prg` | STABLE / LARGE BLACK RECTANGLE | User reported it was completely stable and the big black rectangle again appeared in the upper half. This confirms the rectangle is caused by the compact `$D011` path. |
+| `afli_kernel80_d011_const_probe.prg` | PASS / MINOR TOP LINE | User reported it was stable, the black rectangle was gone, and it looked correct. Vertical lines were capped by a thin horizontal black line. |
+| `afli_kernel80_d011_phase3_probe.prg` | STABLE / LARGE BLACK RECTANGLE | User reported it was stable, but the black rectangle in the upper half returned. |
+| `afli_kernel32_d011_phase3_probe.prg` | STABLE / SHORT BLACK RECTANGLE | User reported it was completely stable with a black rectangle, but the rectangle was only half the prior height: a wide black horizontal bar toward the top of the screen. |
+| `afli_kernel32_d011_early_probe.prg` | STABLE / BLACK RECTANGLE, NO BARS | User reported it was stable but missing horizontal color bars, with a blue border interrupted by a wide black rectangle toward the top and white/black vertical lines beneath the rectangle. |
+| `afli_kernel32_d011_latched_probe.prg` | READY FOR HARDWARE TEST | Built locally with Oscar64 `-dNUM_IRQS=4`; map shows only four scheduler slots and a 47-byte native post-latch D011 kernel. Copied to `E:\afli_kernel32_d011_latched_probe.prg` and SHA256 verified against the local build. Expected mockup is `docs/mockups/afli_kernel32_d011_latched_probe_expected.svg`. |
+| `polygon_test.prg` | FAIL/PARTIAL | Original crashed due `$2000` bitmap overlap; after moving to `$4000/$6000`, it no longer crashed but rendered only a rectangle. Need simpler 3D projection probe. |
+| `turbo_test.prg` | SUPERSEDED | Combined polygon/turbo test was too entangled. Use `turbo_probe.prg` for turbo and a future 3D probe for rendering. |
+
+**Lessons learned:**
+
+- Do not place proof bitmaps at `$2000` unless the `.map` file proves the PRG ends below it.
+- Current standalone hires proof convention is screen `$4000`, bitmap `$6000`, VIC bank 1.
+- C64U software turbo requires the menu setting `Turbo Control: U64 Turbo Registers` for `$D031` tests.
+- Use isolated probes first: text-only turbo, 2D bitmap, then 3D projection, then filled 3D polygons.
+
+**Completed projection PRG:**
+
+- `projection_probe.prg`
+- Expected visual result: title text, centered crosshair, a large near rectangle connected to a smaller far rectangle, and several projected point crosses.
+- Hardware result: PASS, with a minor horizontal asymmetry to track.
+- Next rendering step: filled projected polygons with the same simple view-space coordinates.
+
+**Completed filled projection PRG:**
+
+- `filled_projection_probe.prg`
+- Expected visual result: title text, three filled projected quads, and outline/depth guide lines.
+- Hardware result: PASS. It validated the bridge between projected coordinates and `bm_polygon_fill()`.
+- Next rendering step: golf-like terrain trapezoids without the old custom camera/view matrix.
+
+**Completed terrain PRG:**
+
+- `terrain_probe.prg`
+- Expected visual result: a rough/background trapezoid, a narrowing fairway wedge, a small green near the horizon, and water/bunker side patches.
+- Expected-screen mockup: `docs/mockups/terrain_probe_expected.svg`.
+- Hardware result: PARTIAL PASS / close visual match.
+- Next rendering step: add labels or simpler landmark geometry for unambiguous visual comparison, then reintroduce painter sorting with terrain-like shapes.
+
+**Next PRG to run:**
+
+- `terrain_landmark_probe.prg`
+- Expected visual result: same rough/fairway/green/water/bunker layout, plus center/horizon reference lines and vector-drawn labels `F`, `G`, `W`, `B`, `L`, `R`. There should be no title/footer text and no long top text bar.
+- Expected-screen mockup: `docs/mockups/terrain_landmark_probe_expected.svg`.
+- Current build uses vector-drawn line letters, no `bm_put_string()` calls, and screen RAM at `$5000`.
+- Label visibility result: PASS; all six labels appeared.
+- Calibration result: PASS; labels and guide lines were usable.
+- Next rendering step: painter-sorting terrain probe with overlapping terrain-like shapes, still using view-space coordinates.
+
+**Next PRG to run:**
+
+- `painter_sort_probe.prg`
+- Expected visual result: overlapping rough/fairway/water/bunker/green shapes sorted back-to-front, with labels `F`, `G`, `W`, and `B`.
+- Expected-screen mockup: `docs/mockups/painter_sort_probe_expected.svg`.
+- Current build uses green foreground on black background and black backing boxes behind the vector labels.
+- The source intentionally stores polygons in a scrambled order; the sorted hardware image should match the mockup rather than the source order.
+- Hardware result: PASS, with label spacing/clustering still worth tracking.
+- Next rendering step: reintroduce camera/view matrix setup while keeping painter-sorted terrain and green/black diagnostic output.
+
+**Next PRG to run:**
+
+- `camera_view_probe.prg`
+- Expected visual result: similar green/black sorted terrain view, but generated from world-space terrain transformed through a manual camera/view matrix before projection.
+- Expected-screen mockup: `docs/mockups/camera_view_probe_expected.svg`.
+- The probe avoids matrix-combine ambiguity by transforming world points through the view matrix first, then projecting.
+- Hardware result: PASS.
+- Next rendering step: AFLI display proof with a synthetic color-band/gradient screen before attempting AFLI terrain rendering.
+
+**Current AFLI debug status:**
+
+- `afli_probe.prg` and `afli_probe_asm.prg` both failed with a similar visible symptom: fast flashing plus a thick horizontal line scrolling from top to bottom and repeating.
+- Both probes attempted a synthetic FLI/AFLI stripe screen using 8 screen RAM pages at `$4000,$4400,...,$5C00` and bitmap RAM at `$6000`.
+- The expected result was thin one-pixel horizontal color stripes with black vertical divider columns, shown in `docs/mockups/afli_probe_expected.svg` and `docs/mockups/afli_probe_asm_expected.svg`.
+- `fli_window_irq_probe.prg` narrowed the failure but did not fix it: the left black bar was visible, and the moving band stayed in the upper half rather than scrolling through the full screen.
+- `rasterirq_bitmap_bars_probe.prg` showed the mockup was not accurate for standard hires bitmap border/background changes, but it did not reproduce the prior full-screen flashing. Treat Oscar64 rasterirq as broadly alive and keep the left-edge shimmer as a timing artifact to track.
+- `fli_d011_only_irq_probe.prg` still flashed and showed a small moving upper-left rectangle. The likely failure is the unbounded exact-raster wait inside the IRQ callout: if the target line is missed, the ISR waits almost a full frame and disrupts the display.
+- `fli_d011_slots_probe.prg` passed the key stability criterion: no flashing, no scrolling, and no moving upper-left rectangle. The mockup was inaccurate because the whole-screen horizontal banding is acceptable for this diagnostic.
+- `fli_d011_d018_slots_probe.prg` crashed straight to BASIC `READY.`, so dense combined `$D011+$D018` direct slots are unsafe as written.
+- `d018_sparse_slots_probe.prg` proved sparse `$D018` switching is safe and does not crash, but the right-side color bands were offset. This likely means `$D018` was changed during a visible raster line.
+- `d018_preline_slots_probe.prg` kept the right side stable but still offset and introduced left-edge flashing on color-band lower edges.
+- `d018_badline_aligned_probe.prg` passed with only a tiny left-edge artifact, confirming badline-aligned sparse `$D018` writes are stable.
+- `afli_split_slots_probe.prg` passed the key stability criteria over eight AFLI-like test lines, even though the mockup was inaccurate.
+- `afli_split16_slots_probe.prg` passed and looked correct, confirming the split-slot timing scales to 16 AFLI-like lines.
+- The first `afli_split32_slots_probe.prg` build was invalid: the source-level `#define NUM_IRQS 66` did not propagate into Oscar64's separately compiled `rasterirq.c`, so the scheduler tables stayed at 16 slots.
+- `afli_split32_slots_probe_wide.prg` passed the real 32-line scheduler stress test: it was stable and only showed very minor possible row offsets.
+- `afli_split64_slots_probe.prg` passed with complete stability and only a tiny local row/color artifact.
+- `afli_split80_slots_probe.prg` stayed completely stable but lost all raster-scheduled color, implying the many-slot scheduler method reached a practical scaling limit before the planned 80-line sky height.
+- `afli_split72_slots_probe.prg` briefly flashed color, then settled into stable monochrome vertical bars.
+- `afli_split68_slots_probe.prg` behaved the same way, which points to raster high-bit handling rather than slot count alone: the first failed cleanup rows are at raster 128+.
+- Oscar64's current rasterirq implementation clears `$D011` bit 7 and schedules by writing only `$D012`, so tests that need rows 128+ require a different schedule model or a custom high-bit-aware kernel.
+- `afli_split80_pre128_probe.prg` also failed into stable monochrome/cyan after a color flash, so the 80-line issue is not only raster high-bit handling.
+- `afli_split66_slots_probe.prg` also failed into stable monochrome after a color flash, so 134 active slots is beyond the practical limit of this one-slot-per-register-write approach.
+- `afli_split65_slots_probe.prg` failed the same way as 66 lines, so the practical split-slot scheduler ceiling is 64 lines / 130 active slots.
+- `afli_kernel80_irq_probe.prg` was completely stable, confirming the compact-kernel direction is viable, but it produced a large black rectangle in the upper half.
+- `afli_kernel80_d018_only_probe.prg` passed with only a minor top marker line, so compact-kernel `$D018` switching is stable.
+- `afli_kernel80_d011_only_probe.prg` reproduced the large black rectangle, so the issue is in the compact `$D011` path.
+- `afli_kernel80_d011_const_probe.prg` passed, so repeated compact `$D011` writes are safe; the large rectangle is caused by changing y-scroll for FLI forcing.
+- `afli_kernel80_d011_phase3_probe.prg` still produced the large black rectangle, so phase shifting alone is not enough.
+- `afli_kernel32_d011_phase3_probe.prg` stayed stable but reduced the black rectangle into a shorter wide horizontal bar, matching the shorter 32-line forced-FLI window.
+- `afli_kernel32_d011_early_probe.prg` stayed stable but removed the horizontal bars, which suggests it wrote the next `$D011` value before the current line's badline latch.
+- The next step is `afli_kernel32_d011_latched_probe.prg`, which holds the current `$D011` value through the latch window before writing the next value.
+
+### Gate 1: Port Known-Good REU Helper
+
+**Purpose:** make the golf repo use the same direct REU pattern already proven in `c64uos-simplified`.
+
+**Tests:**
+- Add a minimal `src/c64/game/reu_probe.c` or equivalent.
+- Port the direct `$DF00-$DF0A` transfer routine.
+- Test STASH/FETCH round trips at REU banks 0, 1, 15, and 255.
+- Test transfer sizes of 256 bytes, 1KB, 9KB, 16KB, and a ReadyOS-style large window of `$B600` bytes.
+- Record timing for each size.
+
+**Pass criteria:**
+- Checksums match after every round trip.
+- High REU banks address correctly.
+- 9KB and 16KB transfers are fast enough for screen/background restore use.
+- The `$B600` large-window test succeeds, giving confidence that full-frame or multi-buffer restores are realistic.
+
+### Gate 1B: Host Memory-Map Contract
+
+**Purpose:** prevent silent overlap between code, AFLI buffers, sprite data, staging RAM, and resident REU helpers.
+
+**Tests:**
+- Define the intended C64 RAM windows in a JSON or simple Python spec.
+- Verify build outputs do not overlap protected ranges.
+- Verify the REU bank layout table is internally consistent.
+- Add explicit checks for AFLI bitmap, 8 screen banks, color/staging buffers, sprite data, and any resident helper code.
+
+**Pass criteria:**
+- A host-side script fails the build when any generated PRG or map file violates the memory contract.
+- The script is cheap enough to run as part of normal validation.
+
+### Gate 2: AFLI Display Proof
+
+**Status:** BLOCKED ON RASTER DEBUG
+
+**Purpose:** prove the chosen gameplay display mode works before integrating rendering.
+
+**Tests:**
+- Debug or replace the current AFLI raster routine after both `afli_probe.prg` and `afli_probe_asm.prg` produced fast flashing plus a thick scrolling horizontal band.
+- Run `afli_kernel32_d011_latched_probe.prg` to test whether compact `$D011` FLI forcing works when the current y-scroll value is held through the badline latch and the next value is written later in the line.
+- If post-latch 32 lines passes, carry that timing model back to the 80-line kernel and then reintroduce `$D018` page switching.
+- Re-run a synthetic AFLI stripe pattern using 8 screen RAM banks only after the raster scheduling model has been corrected.
+- Show deliberately different colors per 8x1 strip.
+- Verify the left-edge FLI bug behavior.
+- Overlay one or more hardware sprites over the AFLI screen.
+
+**Pass criteria:**
+- AFLI color changes appear stable on hardware.
+- The FLI bug is either hidden or predictable.
+- Sprites remain usable over the AFLI display.
+
+### Gate 3: AFLI Polygon Write Proof
+
+**Purpose:** prove that real-time geometry can write into AFLI memory correctly.
+
+**Tests:**
+- Render one filled triangle into AFLI.
+- Render overlapping polygons with painter's algorithm order.
+- Add two terrain fill patterns.
+- Compare render timing against the standard hires polygon proof.
+
+**Pass criteria:**
+- Filled polygons appear in the expected colors.
+- No unintended screen-bank color corruption.
+- Timing remains acceptable for a once-per-shot render.
+
+### Gate 4: REU Sky Slice Proof
+
+**Purpose:** prove the panorama fetch idea with the real display memory layout.
+
+**Tests:**
+- Store a fake wide sky panorama in REU.
+- Fetch only the top 80 rows into the AFLI screen.
+- Scroll by column offset with wraparound.
+- Measure fetch time per update.
+
+**Pass criteria:**
+- Sky scrolls without visible tearing or bad wrapping.
+- Fetch time supports interactive aiming, or the UI can step the sky at an acceptable rate.
+
+### Gate 5: Bitmap Stamp Proof
+
+**Purpose:** prove the tree/vegetation approach.
+
+**Tests:**
+- Composite masked stamps in 5 distance bands.
+- Test 5, 15, and 30 stamps in one scene.
+- Sort stamps back-to-front.
+- Fetch stamp data from REU rather than embedding all stamps in C64 RAM.
+
+**Pass criteria:**
+- Transparent pixels preserve the background.
+- Stamps look acceptable in AFLI.
+- 15 to 30 stamps render within the chosen redraw budget.
+
+### Gate 6: Integrated Scene Proof
+
+**Purpose:** prove the complete visual architecture on one screen.
+
+**Tests:**
+- Display AFLI sky from REU.
+- Render AFLI ground polygons with fill patterns.
+- Composite bitmap-stamped trees.
+- Overlay golfer, ball, flag, and cursor sprites.
+- Switch turbo on for rendering and off for display/I/O-sensitive sections.
+
+**Pass criteria:**
+- All layers are visible and stable together.
+- No memory collisions between AFLI banks, sprites, code, and working buffers.
+- Full redraw is fast enough to feel responsive after a shot.
+
+### Gate 7: Gameplay Slice
+
+**Purpose:** prove the render architecture supports the intended game loop.
+
+**Tests:**
+- Aiming phase with sky rotation.
+- Swing phase with placeholder golfer sprites.
+- Ball flight as one sprite over a frozen bitmap.
+- Landing phase redraw from the new ball position.
+- Background restore for baked/static elements using REU.
+
+**Pass criteria:**
+- The phase transitions are visually clean.
+- The ball flight feels responsive.
+- The redraw-after-landing loop works repeatedly without corruption.
+
+## Decision Points
+
+- If Gate 2 fails, AFLI is the wrong v1 gameplay mode. Fall back to standard hires or multicolor bitmap for gameplay and keep AFLI for static screens.
+- If Gate 3 fails, the AFLI wrapper must be simplified or the renderer should target a less demanding display mode.
+- If Gate 4 is too slow for smooth aiming, sky scrolling can become stepped rather than continuous.
+- If Gate 5 is too slow, reduce stamp count, pre-bake more vegetation into tee-shot/background images, or lower stamp detail.
+- If Gate 6 fails because of turbo/display interaction, constrain turbo use to hidden redraw phases and keep visible interaction at 1MHz.
+
+## Hardware Test Log Template
+
+| Date | PRG | Hardware/Firmware | REU Size | Result | Timing | Notes |
+|---|---|---|---|---|---|---|
+| YYYY-MM-DD | `example.prg` | Ultimate 64 / firmware version | 16MB | PASS/FAIL | cycles or ms | Visual notes, corruption, input behavior |

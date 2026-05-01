@@ -275,6 +275,6 @@ Resolved (previously open):
 
 For full technical detail on any of the above, read:
 
-**`docs/c64_golf_rendering_architecture.md`**
+**`c64_golf_rendering_architecture.md`**
 
 This is the master design document. All other docs (`c64_ultimate_reference.md`, `c64_demo_techniques_reference.md`, etc.) are reference material for specific hardware/technique questions.

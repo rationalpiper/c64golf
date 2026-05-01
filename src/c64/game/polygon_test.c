@@ -33,11 +33,15 @@
 
 /* ------------------------------------------------------------------
  * Memory layout for hires bitmap
- * VIC bank 0 (0x0000-0x3FFF)
- * Bitmap at 0x2000 (8192), screen color RAM at 0x0400
+ * VIC bank 1 (0x4000-0x7FFF)
+ * Bitmap at 0x6000, screen color RAM at 0x4000.
+ *
+ * The first version used bitmap memory at 0x2000. That overlaps this
+ * proof program once Oscar64 links in the 3D/bitmap helpers, so the
+ * first bitmap clear could overwrite live code and drop back to BASIC.
  * ------------------------------------------------------------------ */
-#define BITMAP_BASE  ((char *)0x2000)
-#define SCREEN_BASE  ((char *)0x0400)
+#define BITMAP_BASE  ((char *)0x6000)
+#define SCREEN_BASE  ((char *)0x4000)
 
 /* ------------------------------------------------------------------
  * Fill patterns (8 bytes each, tiled vertically)

@@ -3,13 +3,32 @@
 *A technical design document capturing the hybrid rendering approach for the C64U golf game project.*
 
 **Created:** April 2026  
-**Status:** Design Phase
+**Status:** Design Phase; feasibility proofs underway
 
 ---
 
 ## Overview
 
 This document describes the layered rendering architecture for a Leaderboard-inspired golf game targeting the C64 Ultimate (C64U). The approach was derived by studying how the original Leaderboard worked technically and identifying how the C64U's unique capabilities (16MB REU, 48MHz turbo CPU) allow a fundamentally better solution.
+
+---
+
+## Feasibility Evidence and Current Risk Register
+
+Recent local testing and prior project review changed the risk profile:
+
+- **Oscar64 is available locally:** the workspace now has Oscar64 v1.32.271 under `.tools/oscar64/oscar64/bin/oscar64.exe`, and the current proof programs compile to PRG files.
+- **Direct REU access is no longer speculative:** `C:\Users\marco\Desktop\C64u-Projects\c64uos-simplified` currently uses Oscar64 without GEOS, with `src/geos.h` and `src/geos_shim.c` acting as no-op compatibility shims. Its active `src/helper_reu_spool.c` writes the REU registers at `$DF00-$DF0A` directly, using command `$90` for STASH and `$91` for FETCH.
+- **That REU path has hardware evidence:** the simplified C64U OS project records hardware-passing REU detect, round-trip, speed, IRQ, and screen-swap tests, including repeated 9KB screen swaps. This makes the golf project's REU use a known-good pattern to port and retest, not an unknown research item.
+- **ReadyOS is useful large-scale REU prior art:** `https://github.com/ReadyOS-C64/ReadyOs` is a REU-first environment that recommends 16MB REU, keeps app state in REU banks, and uses a resident memory-map contract for fast suspend/resume. Its cc65 code is not directly portable to Oscar64, but its architecture validates the idea of treating the REU as a banked working store rather than just occasional bulk storage.
+- **ReadyOS confirms the same REU register model:** its `src/lib/reu_mgr_dma.c` uses `$DF01-$DF08` directly with `$90` STASH and `$91` FETCH, while `src/shim/reu.s` documents `$DF00-$DF0A`, 256 banks, SWAP `$92`, and VERIFY `$93`.
+- **ReadyOS suggests better golf tests:** it stashes/fetches a large fixed RAM window (`$1000-$C5FF`, `$B600` bytes) and protects the contract with verification scripts. C64 Golf should add a similar "large-window DMA" test for AFLI frame restore and a host-side memory-map verifier before the renderer grows.
+- **Ultimate 64 is the real v1 target:** the 48MHz `$D031` turbo assumption points at Ultimate 64 specifically. The 1541 Ultimate II+ can provide REU-style expansion in some setups, but it does not make a stock C64 CPU run the 48MHz render strategy. If the renderer depends on turbo, v1 should be treated as Ultimate 64-first.
+- **AFLI remains the main technical risk:** the display IRQ, FLI bug handling, 8 screen-bank color mapping, sprite coexistence, and AFLI-aware polygon/stamp writes still need hardware proof.
+- **The AFLI output layer is not just a trivial wrapper:** it must update bitmap bytes and the correct per-raster screen/color data while respecting the two-colors-per-8x1 constraint. The proof should start with simple fills, then polygons, then stamps.
+- **Sky memory and DMA timing need validation:** the current sky plan is plausible, but the exact AFLI panorama storage format, column wrapping, and top-80-row fetch cost should be measured before finalizing the REU layout.
+
+The near-term feasibility plan lives in `docs/feasibility_test_plan.md`.
 
 ---
 
@@ -138,7 +157,7 @@ Both layers are rendered into a single **AFLI (Advanced FLI)** bitmap during gam
 - **Color capability:** 2 colors per 8×1 pixel strip (vs. Leaderboard's 4 colors per 8×8 block)
 - **Memory required:** ~16KB (8KB bitmap + 8×1000 bytes screen RAM)
 - **Effect:** Per-raster-line color changes enable sky gradients, terrain shading, and smooth horizon transitions
-- **Key advantage:** CPU and all 8 sprites remain free for game logic and gameplay elements
+- **Key advantage:** all 8 sprites remain available for gameplay elements; CPU budget must still be measured around the AFLI display IRQ
 
 **NUFLIX** (near-photographic quality) is used only for static screens (title, scorecard, beauty shots) where no gameplay occurs — it consumes 100% CPU and all 8 sprites during display.
 
@@ -687,9 +706,9 @@ A practical approach: use the generator to create candidate holes, curate the be
 | Painter's algo sample | Oscar64 samples | Flat-shaded polygon rendering reference |
 | Wireframe cube sample | Oscar64 samples | 12.4 fixed-point 3D math reference |
 | NineShadesOfGrey | Oscar64 built-in | Fill patterns for terrain differentiation |
-| AFLI output wrapper | Custom (thin) | Intercepts bitmap writes, updates FLI screen RAM banks |
+| AFLI output wrapper | Custom | Intercepts bitmap writes, updates FLI screen RAM banks, and enforces AFLI color constraints |
 | Stamp compositing | Custom (C) | Masked blit of tree/vegetation stamps onto AFLI bitmap |
-| REU DMA routines | Assembly (existing) | Sky panorama fetch, stamp fetch, hole data swap |
+| REU DMA routines | Custom Oscar64 C, optional asm later | Direct `$DF00-$DF0A` sequence based on the hardware-tested `c64uos-simplified` helper; golf-specific proof still required |
 | retropixels | Node.js CLI (npm) | Converts PNG images to AFLI format for asset pipeline |
 
 ---
@@ -702,7 +721,7 @@ A practical approach: use the generator to create candidate holes, curate the be
 
 All gameplay rendering uses **AFLI (Advanced FLI)** — 320×200 hires, 2 colors per 8×1 pixel strip. This is the only mode used during active gameplay because:
 
-- CPU remains free for game logic (no cycle-stealing display mode)
+- CPU budget is expected to remain practical for game logic, but the AFLI IRQ cost must be measured on hardware
 - All 8 hardware sprites remain available for gameplay elements
 - Rich color gradients for sky and terrain
 - Compatible with bitmap stamp compositing for trees

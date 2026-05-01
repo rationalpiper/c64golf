@@ -3,7 +3,7 @@
 *Phased development and testing plan for the C64U golf game.*
 
 **Created:** April 2026
-**Status:** Phase 1 In Progress
+**Status:** Phase 1 standard-hires 3D pipeline validated on hardware; AFLI split-slot raster timing stable through 64 lines
 
 ---
 
@@ -11,22 +11,47 @@
 
 This document outlines the phased approach to building and validating the C64 Golf game. Each phase proves specific technical capabilities before building on them. All C64U-specific testing is performed on real hardware via USB deployment.
 
+For each visual hardware probe, provide an expected-screen mockup before running it on the C64U.
+
 ---
 
 ## Phase 1: Foundation Proofs (CURRENT)
 
-**Status:** Implementation complete, awaiting hardware validation
+**Status:** Standard-hires 3D pipeline hardware validated; AFLI display proof blocked on raster debug
 
 **Goal:** Prove that the core building blocks work individually.
 
 | Test | What It Proves | Status |
 |------|---------------|--------|
-| Oscar64 toolchain | Compiler installed, produces working .prg | Built |
-| 3D polygon rendering | vector3d.h + bitmap.h work, perspective projection, painter's algorithm | Built |
-| 48MHz turbo mode | Turbo activates on C64U, measurable speedup, stable return to 1MHz | Built |
-| REU DMA | Stash/fetch round-trip works, multi-bank addressing, presence detection | Built |
+| Oscar64 toolchain | Compiler installed, produces working .prg | PASS on hardware via `hello_test.prg` |
+| Hires bitmap drawing | VIC bank setup + Oscar64 bitmap polygon fill | PASS on hardware via `bitmap_probe.prg` |
+| 3D projection | vector3d.h perspective projection draws stable screen coordinates | PASS on hardware via `projection_probe.prg`; minor left/right asymmetry observed in horizontal bars |
+| 3D projected polygon fill | projected points feed Oscar64 bitmap polygon fill | PASS on hardware via `filled_projection_probe.prg` |
+| 3D terrain-shaped fill | view-space terrain trapezoids through projection + bitmap fill | PARTIAL PASS on hardware via `terrain_probe.prg`; user said output was close to mockup |
+| 3D terrain calibration | labelled view-space terrain landmarks | PASS on hardware via `terrain_landmark_probe.prg` after switching to vector-drawn labels |
+| 3D painter sorting | overlapping terrain-like shapes sorted back-to-front | PASS on hardware via green/black `painter_sort_probe.prg` |
+| 3D terrain rendering | calibrated terrain projection plus camera/view matrix setup | PASS on hardware via `camera_view_probe.prg` |
+| AFLI display setup | 8 screen-bank synthetic per-scanline color proof | PROGRESSING: original `afli_probe.prg` and `afli_probe_asm.prg` flashed; direct rasterirq `$D011` slots are stable; badline-aligned sparse `$D018` switching is stable; split `$D018`/`$D011` slots are stable through 64 lines but fail at 65+ lines; compact `$D018`-only and constant-`$D011` kernels passed; compact y-scroll forcing rectangles over both 80 and 32 lines; early next-line `$D011` removed bars, so `afli_kernel32_d011_latched_probe.prg` is deployed |
+| 48MHz turbo mode | Turbo activates on C64U, measurable speedup, stable return to 1MHz | PASS on hardware via `turbo_probe.prg`; observed about 13x-14x after C64U menu set to `U64 Turbo Registers` |
+| REU DMA | Stash/fetch round-trip works, multi-bank addressing, presence detection | PASS on hardware via `reu_test.prg` |
 
-**Output:** 4 .prg files in build/ directory for C64U hardware testing.
+**Output:** foundation .prg files in `build/` for C64U hardware testing, plus targeted probes that isolate bitmap drawing and turbo behavior.
+
+**Current feasibility note:** the local workspace now has Oscar64 v1.32.271 installed under `.tools/oscar64/oscar64/bin/oscar64.exe`, and the Phase 1 proof PRGs compile successfully.
+
+**Hardware results reference:** detailed observations and lessons are captured in `docs/c64u_hardware_feasibility_reference.md`.
+
+**Immediate follow-up:** run `afli_kernel32_d011_latched_probe.prg` from USB. Both original AFLI probes flashed with a thick horizontal band scrolling top-to-bottom. The raster debug ladder now shows: direct rasterirq `$D011` slots are stable; badline-aligned sparse `$D018` switching is stable; dense same-slot `$D011+$D018` crashed; split `$D018`/`$D011` slots are stable over 16, 32, and 64 AFLI-like test lines, with only very minor local row/color artifacts. The 65-, 66-, 68-, 72-, and 80-line split-slot probes went stable monochrome after a startup color flash, so the one-slot-per-register-write scheduler is too large for sky-band height. The compact 80-line kernel is stable; `$D018`-only and constant-`$D011` probes passed, but compact y-scroll forcing produced a large black rectangle over 80 lines and a shorter black bar over 32 lines. The early-write 32-line variant stayed stable but removed the horizontal bars, suggesting the next-line `$D011` value was being written before the current line latched. The next test holds the current value through the latch window, then writes the next value later in the line. The standard-hires 3D pipeline now works on hardware: fixed 2D bitmap polygons, 3D projection, projected fills, terrain-shaped fills, vector labels, painter sorting, and camera/view setup have all passed.
+
+### Prior REU Evidence from c64uos-simplified
+
+The project at `C:\Users\marco\Desktop\C64u-Projects\c64uos-simplified` provides useful prior art. Its current version is Oscar64-based and does not use GEOS at runtime; `src/geos.h` and `src/geos_shim.c` are no-op compatibility shims. The active REU path in `src/helper_reu_spool.c` writes `$DF00-$DF0A` directly, using `$90` for STASH and `$91` for FETCH.
+
+That project also records hardware-passing REU detect, round-trip, speed, IRQ, and screen-swap tests. For C64 Golf, this means REU access should be treated as a known-good pattern to port and retest in the golf memory/display layout, not as a brand-new unknown.
+
+ReadyOS (`https://github.com/ReadyOS-C64/ReadyOs`) is also relevant. It is cc65-based rather than Oscar64-based, but it uses the same REU register model, recommends a 16MB REU, stashes/fetches a fixed `$1000-$C5FF` app window, manages 256 banks, and includes host-side verification for memory-map and REU contract drift. For C64 Golf, the main takeaway is architectural: add large-window DMA tests and a memory-map verifier early, before AFLI buffers and renderer state make collisions hard to diagnose.
+
+For the detailed feasibility ladder, see `docs/feasibility_test_plan.md`.
 
 ---
 
@@ -34,43 +59,55 @@ This document outlines the phased approach to building and validating the C64 Go
 
 **Goal:** Prove the subsystems that the game architecture depends on.
 
-### 2A: AFLI Display Mode
+### 2A: Direct REU Helper Port
+- **What to test:** Port the direct `$DF00-$DF0A` helper pattern from `c64uos-simplified` into the golf repo.
+- **Why it matters:** The architecture depends on REU fetch/restore for sky, stamps, hole data, and background restore. Reusing the proven Oscar64 pattern lowers risk.
+- **Key risks:** Golf's AFLI memory layout and 16MB bank plan may expose address, size, or timing issues not covered by the prior project.
+- **Test:** Round-trip checksums at banks 0, 1, 15, and 255 using 256-byte, 1KB, 9KB, 16KB, and `$B600` transfer sizes. Record timing.
+
+### 2A-2: Host Memory-Map Verifier
+- **What to test:** Add a host-side script, inspired by ReadyOS verification, that checks C64 RAM windows and REU bank layout invariants.
+- **Why it matters:** AFLI gameplay will need bitmap memory, 8 screen RAM banks, color/staging buffers, sprite data, code, stack, and REU helpers to coexist in 64KB.
+- **Key risks:** Without explicit checks, a later code or asset change can silently overlap display memory or staging buffers.
+- **Test:** Define the intended memory map in one spec file and fail validation if generated PRGs/maps collide with reserved ranges.
+
+### 2B: AFLI Display Mode
 - **What to test:** Set up AFLI mode (hires FLI) on C64U. Display a test image using 8 interleaved screen RAM banks with per-scanline color changes.
 - **Why it matters:** The entire game view uses AFLI. If AFLI setup or the FLI raster interrupt doesn't work correctly, nothing else in the display pipeline works.
 - **Key risks:** FLI bug handling (leftmost 24px), raster timing with C64U's turbo mode, memory layout for 8 screen RAM banks.
 - **Test:** Write AFLI test .prg that displays a gradient pattern proving per-8x1-strip color changes work. Verify FLI bug is visible/handled.
 
-### 2B: AFLI Polygon Rendering
+### 2C: AFLI Polygon Rendering
 - **What to test:** Render filled polygons INTO an AFLI bitmap (not standard hires). This requires the AFLI output wrapper that intercepts bitmap writes and updates the correct screen RAM bank.
-- **Why it matters:** Phase 1 proved polygon rendering in standard hires. The game needs it in AFLI. The wrapper is an identified gap in Oscar64's built-in libraries.
+- **Why it matters:** Phase 1 proved standard hires bitmap setup and 2D polygon filling, but not yet the 3D projection path. The game needs both the projection proof and the AFLI write wrapper. The wrapper is an identified gap in Oscar64's built-in libraries.
 - **Key risks:** The AFLI wrapper must correctly map pixel writes to both bitmap AND the appropriate screen RAM bank. Performance overhead of the wrapper at 48MHz.
 - **Test:** Render the same polygon scene from Phase 1 but in AFLI mode. Compare visual quality. Measure render time overhead vs standard hires.
 
-### 2C: Sky Panorama from REU
+### 2D: Sky Panorama from REU
 - **What to test:** DMA-fetch a column-offset slice from a wide AFLI panorama stored in REU. Display it as the sky layer (top ~80 rows of screen).
 - **Why it matters:** This is the sky rendering strategy — the player sees the sky scroll as they rotate aim direction.
 - **Key risks:** DMA timing, correct column-offset calculation for arbitrary facing angles, seamless wrapping at panorama edges.
 - **Test:** Store a test AFLI panorama in REU. Implement column-offset fetch. Allow joystick left/right to scroll the sky. Verify smooth scrolling with no visual artifacts.
 
-### 2D: AFLI Asset Pipeline
+### 2E: AFLI Asset Pipeline
 - **What to test:** Generate a sky panorama image (AI or placeholder), convert with retropixels CLI to AFLI format, pack into REU image, DMA-fetch and display on C64U.
 - **Why it matters:** Proves the full build pipeline from image to screen.
 - **Key risks:** retropixels AFLI output format compatibility, reu_packer correctness, image quality after conversion.
 - **Test:** End-to-end: PNG → retropixels → .afli → reu_packer → REU image → C64U display. Verify image looks correct.
 
-### 2E: Bitmap-Stamped Trees
+### 2F: Bitmap-Stamped Trees
 - **What to test:** Composite pre-drawn tree stamps onto an AFLI bitmap using masked blit. Test multiple distance-band sizes. Verify correct depth ordering (back-to-front compositing).
 - **Why it matters:** Trees are bitmap stamps, not sprites. This is the vegetation rendering approach for the entire game.
 - **Key risks:** Masked blit performance (many stamps at 48MHz), visual quality of stamps at different sizes, transparency handling in AFLI mode.
 - **Test:** Render a ground polygon scene, then composite 10-15 tree stamps at various distances. Measure render time. Verify visual quality on C64U.
 
-### 2F: Ground Polygon Fill Patterns
+### 2G: Ground Polygon Fill Patterns
 - **What to test:** Render ground polygons with terrain-specific fill patterns (dithered fairway, striped water, dotted bunker, etc.) in AFLI mode.
 - **Why it matters:** Fill patterns are how we differentiate terrain types and add visual richness beyond Leaderboard's flat fills.
 - **Key risks:** Pattern rendering in AFLI mode (patterns interact with the 2-color-per-strip constraint), visual quality of different dither densities.
 - **Test:** Render a multi-terrain scene (fairway, rough, water, bunker, green) with distinct patterns. Verify each terrain is visually distinguishable on C64U.
 
-### 2G: Performance Profiling
+### 2H: Performance Profiling
 - **What to test:** Push the limits — how many polygons before render time becomes noticeable? How many tree stamps? What's the total render time for a realistic course view (sky + 20 polygons + 15 trees)?
 - **Why it matters:** Establishes the polygon and tree budgets for the course generator.
 - **Key risks:** Render time exceeding player tolerance (>1 second would be noticeable).
@@ -127,10 +164,10 @@ Not yet planned in detail. Will cover:
 ## Key Design Decisions Informing This Plan
 
 1. **AFLI for gameplay view** — all subsystem testing in Phase 2+ targets AFLI mode
-2. **Trees are bitmap stamps, not sprites** — Phase 2E tests this approach
+2. **Trees are bitmap stamps, not sprites** — Phase 2F tests this approach
 3. **No sprite multiplexer needed** — simplifies Phase 2/3 significantly
 4. **Static scene during ball flight** — ball sprite arcs across frozen bitmap
-5. **Tee shots pre-rendered at build time** — Phase 2D pipeline handles this
+5. **Tee shots pre-rendered at build time** — Phase 2E pipeline handles this
 6. **NUFLIX deferred to v2** — only AFLI and multicolor for v1
-7. **retropixels CLI for AFLI conversion** — Phase 2D tests the pipeline
-8. **Fill patterns for terrain texturing** — Phase 2F tests visual quality
+7. **retropixels CLI for AFLI conversion** — Phase 2E tests the pipeline
+8. **Fill patterns for terrain texturing** — Phase 2G tests visual quality

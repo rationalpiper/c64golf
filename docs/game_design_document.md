@@ -171,7 +171,7 @@ Elements to show during a hole:
 | Flat monochrome sky | AFLI sky panoramas with gradients |
 | 4 courses, identical biome | Multiple distinct biomes |
 | Mono SID music | 4–6 SID chips, atmospheric soundtrack |
-| No trees/detail sprites | Multiplexed sprites for trees, rough, hazards |
+| No trees/detail sprites | Bitmap-stamped trees and vegetation, with sprites reserved for gameplay |
 | 160×200 multicolor | AFLI 320×200 with dithered color |
 
 ---

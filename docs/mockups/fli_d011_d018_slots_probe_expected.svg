@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 320 200" role="img" aria-labelledby="title desc">
+  <title id="title">fli_d011_d018_slots_probe.prg expected screen mockup</title>
+  <desc id="desc">Expected direct rasterirq D011 plus D018 diagnostic. The exact full-screen banding may differ on hardware; the intended pass signal is a stable display with regular vertical black divider bars and no flashing, scrolling, or moving upper-left rectangle.</desc>
+  <defs>
+    <pattern id="bars" width="16" height="8" patternUnits="userSpaceOnUse">
+      <rect width="16" height="8" fill="#050505"/>
+      <rect x="0" width="8" height="8" fill="#ffffff"/>
+      <rect x="8" width="4" height="8" fill="#aaaaaa"/>
+    </pattern>
+    <pattern id="afli-lines" width="1" height="8" patternUnits="userSpaceOnUse">
+      <rect y="0" width="1" height="1" fill="#ffffff"/>
+      <rect y="1" width="1" height="1" fill="#ffff55"/>
+      <rect y="2" width="1" height="1" fill="#55ff55"/>
+      <rect y="3" width="1" height="1" fill="#55ffff"/>
+      <rect y="4" width="1" height="1" fill="#5555ff"/>
+      <rect y="5" width="1" height="1" fill="#ff55ff"/>
+      <rect y="6" width="1" height="1" fill="#ff5555"/>
+      <rect y="7" width="1" height="1" fill="#ffaa33"/>
+    </pattern>
+  </defs>
+  <rect width="320" height="200" fill="url(#bars)"/>
+  <rect x="0" y="64" width="320" height="16" fill="url(#afli-lines)" opacity="0.75"/>
+  <rect x="0" y="63" width="320" height="1" fill="#777777"/>
+  <rect x="0" y="112" width="320" height="1" fill="#5555ff"/>
+  <g fill="#050505">
+    <rect x="0" y="0" width="24" height="200"/>
+    <rect x="64" y="0" width="8" height="200"/>
+    <rect x="128" y="0" width="8" height="200"/>
+    <rect x="192" y="0" width="8" height="200"/>
+    <rect x="256" y="0" width="8" height="200"/>
+  </g>
+</svg>

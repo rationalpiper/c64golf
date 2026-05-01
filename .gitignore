@@ -5,11 +5,17 @@ build/*.o
 build/*.d64
 build/*.t64
 
+# Local tool downloads
+.downloads/
+.tools/
+
 # Oscar64 intermediate files
 build/*.asm
 build/*.int
 build/*.lbl
 build/*.map
+build/*.csz
+build/*.dbj
 
 # Python
 __pycache__/

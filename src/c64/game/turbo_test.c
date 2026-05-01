@@ -49,11 +49,16 @@
 
 /* ------------------------------------------------------------------
  * Memory layout for hires bitmap
- * VIC bank 0 (0x0000-0x3FFF)
- * Bitmap at 0x2000 (8192), screen color RAM at 0x0400
+ * Hires render uses VIC bank 1 (0x4000-0x7FFF).
+ * Bitmap at 0x6000, screen RAM at 0x4000.
+ *
+ * Do not use 0x2000 for this test. The linked Oscar64 program extends
+ * past 0x2000 once the 3D/bitmap helpers are included, so clearing the
+ * bitmap there overwrites live code and drops back to BASIC.
  * ------------------------------------------------------------------ */
-#define BITMAP_BASE  ((char *)0x2000)
-#define SCREEN_BASE  ((char *)0x0400)
+#define BITMAP_BASE        ((char *)0x6000)
+#define HIRES_SCREEN_BASE  ((char *)0x4000)
+#define TEXT_SCREEN_BASE   ((char *)0x0400)
 
 /* ------------------------------------------------------------------
  * C64 Ultimate turbo register
@@ -224,7 +229,7 @@ static void sort_back_to_front(void)
 static void set_color_ram(char fg, char bg)
 {
     char color = (fg << 4) | bg;
-    char * screen = SCREEN_BASE;
+    char * screen = HIRES_SCREEN_BASE;
     int i;
     for (i = 0; i < 1000; i++)
         screen[i] = color;
@@ -418,7 +423,7 @@ int main(void)
     mmap_trampoline();
 
     /* Switch to hires bitmap mode */
-    vic_setmode(VICM_HIRES, SCREEN_BASE, BITMAP_BASE);
+    vic_setmode(VICM_HIRES, HIRES_SCREEN_BASE, BITMAP_BASE);
     vic.color_border = VCOL_BLACK;
     vic.color_back   = VCOL_BLACK;
     bm_init(&bm, BITMAP_BASE, 40, 25);
@@ -458,7 +463,7 @@ int main(void)
     /* ---- Phase 6: Return to text mode, display results ---- */
 
     /* Switch back to text mode */
-    vic_setmode(VICM_TEXT, SCREEN_BASE, (char *)0x1000);
+    vic_setmode(VICM_TEXT, TEXT_SCREEN_BASE, (char *)0x1000);
     vic.color_border = VCOL_BLUE;
     vic.color_back   = VCOL_BLACK;
 

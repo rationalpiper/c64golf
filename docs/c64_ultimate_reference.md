@@ -3,6 +3,8 @@
 ## Purpose
 This document serves as a technical reference for developing games on the C64 Ultimate platform (1541 Ultimate II+ and Ultimate 64). Our goal is to create games superior to any original C64 title by leveraging the expanded hardware capabilities that eliminate the constraints original developers faced.
 
+For C64 Golf v1, treat **Ultimate 64** as the primary target when 48MHz turbo rendering is required. The 1541 Ultimate II+ is still relevant for REU/storage/audio reference material, but it does not provide the `$D031` 48MHz CPU mode on a stock C64.
+
 ---
 
 ## Hardware Specifications
@@ -100,6 +102,18 @@ Value 1:  ~2MHz
 ...
 Value 15: 48MHz (maximum)
 ```
+
+### Required Menu Setting for Software Turbo
+
+For C64 Golf tests that write `$D031`, set the C64U menu:
+
+```
+Turbo Control: U64 Turbo Registers
+```
+
+The official Ultimate documentation says `$D031` is available only when Turbo Control is set to `U64 Turbo Registers` or `Turbo Enable Bit`; otherwise it reads `$FF` and software writes are ignored. Use `U64 Turbo Registers` for this project because it lets the game choose the exact speed index (`0` through `15`) directly through `$D031`.
+
+Observed hardware result on April 30, 2026: after enabling `U64 Turbo Registers`, `turbo_probe.prg` measured about `13x-14x` speedup across repeated runs. Use the measured value for near-term budgeting until deeper profiling proves otherwise.
 
 ### What Gets Accelerated
 - CPU instruction execution

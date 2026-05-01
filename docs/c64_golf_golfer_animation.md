@@ -379,6 +379,6 @@ The baked golfer blends into the AFLI display with no visual distinction from an
 
 ## Related Documents
 
-- `docs/c64_golf_rendering_architecture.md` — Layered rendering, sprite budget state machine
+- `c64_golf_rendering_architecture.md` — Layered rendering, sprite budget state machine
 - `docs/c64_ultimate_reference.md` — REU registers, sprite hardware reference
-- `docs/c64_demo_techniques_reference.md` — Sprite multiplexer, raster techniques
+- `docs/c64_demo_techniques_reference.md` — Raster and sprite hardware techniques
