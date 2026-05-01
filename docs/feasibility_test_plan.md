@@ -7,7 +7,9 @@ This plan tests whether the current C64 Golf architecture is practical on real U
 
 For the running hardware-results ledger, see `docs/c64u_hardware_feasibility_reference.md`.
 
-For visual hardware probes, create or provide an expected-screen mockup before the user runs the PRG. The mockup should be simple enough to compare against real hardware at a glance.
+Expected-screen SVG mockups are retired for low-level raster/AFLI diagnostics because they did not match observed hardware behavior. Use VICE screenshots, hardware observations, and concrete stability/artifact notes as the visual baseline instead.
+
+Near-term AFLI diagnostics should add a host-side VICE screenshot analyzer. It should scan captured PNG output from top-left to bottom-right, record the exact color at each pixel, and summarize the image into measurable facts: palette, per-row color runs, large rectangle bounding boxes, horizontal/vertical bar locations, shifted bands, and screenshot-to-screenshot diffs. Use this tool to inspect VICE output before asking for additional C64U hardware runs.
 
 ## What We Know Now
 
@@ -54,6 +56,10 @@ For visual hardware probes, create or provide an expected-screen mockup before t
   - `afli_kernel32_d011_phase3_probe.prg`
   - `afli_kernel32_d011_early_probe.prg`
   - `afli_kernel32_d011_latched_probe.prg`
+  - `afli_d011_phase_sweep_probe.prg`
+  - `afli_d011_phase_blocks_probe.prg`
+  - `afli_d011_phase_color_rows_probe.prg`
+  - `afli_d011_d012sync_probe.prg`
 - `C:\Users\marco\Desktop\C64u-Projects\c64uos-simplified` is useful prior art. Its current version is Oscar64-based and does not depend on GEOS at runtime.
 - In that project, `src/geos.h` and `src/geos_shim.c` provide no-op compatibility wrappers, while `src/helper_reu_spool.c` performs direct REU register access at `$DF00-$DF0A`.
 - The known-good REU command pattern is:
@@ -111,11 +117,11 @@ For visual hardware probes, create or provide an expected-screen mockup before t
 | `turbo_probe.prg` | PASS | After setting C64U Turbo Control to `U64 Turbo Registers`, software turbo via `$D031` measured about `13x-14x` across repeated runs. |
 | `projection_probe.prg` | PASS | Drew a 3D line drawing on hardware. User noted the two horizontal bars above/below the box were asymmetric, extending farther left than right. |
 | `filled_projection_probe.prg` | PASS | Drew three filled projected rectangles. User noted two thinner bars near top/bottom, a larger filled middle rectangle, and that the larger middle rectangle was somewhat to the right of the other two. |
-| `terrain_probe.prg` | PARTIAL PASS | Compared with `docs/mockups/terrain_probe_expected.svg`, user reported the hardware output was close. |
+| `terrain_probe.prg` | PARTIAL PASS | User reported the hardware output was close to the intended terrain layout. |
 | `terrain_landmark_probe.prg` first build | PARTIAL/FAIL | Crosses rendered, but letter labels did not; user saw a plus and a one-cell solid white rectangle where labels should be. User also saw a long one-row white bar at the top extending farther left than right. Rebuilt with no text rendering and vector-drawn letters. |
 | `terrain_landmark_probe.prg` vector-label build | PASS | User saw all six labels: `L`, `G`, `R`, `W`, `F`, and `B`. |
 | `terrain_landmark_probe.prg` calibration check | PASS | User confirmed the labels were in the expected regions and the guide lines were usable. |
-| `painter_sort_probe.prg` first build | PARTIAL | User saw `+B` right and likely `+W` left; did not see `F`; mockup made `G` hard/missing. Fairway shape seemed correctly rendered. Rebuilt with black backing boxes behind vector labels. |
+| `painter_sort_probe.prg` first build | PARTIAL | User saw `+B` right and likely `+W` left; did not see `F`; the expected visual reference made `G` hard/missing. Fairway shape seemed correctly rendered. Rebuilt with black backing boxes behind vector labels. |
 | `painter_sort_probe.prg` green/black build | PASS | User reported it worked and saw `G` plus `WFB`. Painter-sorted overlapping terrain shapes are visible. |
 | `camera_view_probe.prg` | PASS | User reported it worked. Manual camera/view matrix terrain rendering is hardware-validated in standard hires diagnostic mode. |
 | `afli_probe.prg` | FAIL / INFORMATIVE | User saw very fast flashing and a thick horizontal line scrolling top-to-bottom repeatedly. This points to unstable C-loop raster timing rather than a final AFLI verdict. |
@@ -146,7 +152,11 @@ For visual hardware probes, create or provide an expected-screen mockup before t
 | `afli_kernel80_d011_phase3_probe.prg` | STABLE / LARGE BLACK RECTANGLE | User reported it was stable, but the black rectangle in the upper half returned. |
 | `afli_kernel32_d011_phase3_probe.prg` | STABLE / SHORT BLACK RECTANGLE | User reported it was completely stable with a black rectangle, but the rectangle was only half the prior height: a wide black horizontal bar toward the top of the screen. |
 | `afli_kernel32_d011_early_probe.prg` | STABLE / BLACK RECTANGLE, NO BARS | User reported it was stable but missing horizontal color bars, with a blue border interrupted by a wide black rectangle toward the top and white/black vertical lines beneath the rectangle. |
-| `afli_kernel32_d011_latched_probe.prg` | READY FOR HARDWARE TEST | Built locally with Oscar64 `-dNUM_IRQS=4`; map shows only four scheduler slots and a 47-byte native post-latch D011 kernel. Copied to `E:\afli_kernel32_d011_latched_probe.prg` and SHA256 verified against the local build. Expected mockup is `docs/mockups/afli_kernel32_d011_latched_probe_expected.svg`. |
+| `afli_kernel32_d011_latched_probe.prg` | STABLE / MEDIUM BLACK RECTANGLE, NO BARS | User reported it was stable but had no horizontal color bands: a medium horizontal black rectangle toward the top, blue border interrupted by the black rectangle and below it, then white/black vertical lines of varied width. |
+| `afli_d011_phase_sweep_probe.prg` | STABLE / SMALL BLACK RECTANGLE | User reported it was stable, with horizontal rows of a few different colors on the left and right outside the center area, white/black vertical lines in the center, and a black rectangle about 3 rows high toward the top. |
+| `afli_d011_phase_blocks_probe.prg` | STABLE / FIVE SMALL BLACK BARS | User reported it was stable with five black horizontal bars: three one row high and two two rows high. Center area was black/white vertical lines interrupted by the five bars, with color bands outside toward the top, slight offsets, and two small grey rectangles in the upper half. |
+| `afli_d011_phase_color_rows_probe.prg` | STABLE / MANY ONE-ROW BLACK BARS | User reported several one-row black horizontal bars across the middle. The middle had colored rows and some white. Left/right horizontal color bands had slight rapid one-pixel edge shifts. |
+| `afli_d011_d012sync_probe.prg` | READY FOR HARDWARE TEST | Built locally with Oscar64 `-dNUM_IRQS=4`; map shows only four scheduler slots and a native 80-line D012-synchronized D011 kernel. Copied to `E:\afli_d011_d012sync_probe.prg` and SHA256 verified against the local build. No expected SVG mockup is used; compare against VICE capture and hardware observations. |
 | `polygon_test.prg` | FAIL/PARTIAL | Original crashed due `$2000` bitmap overlap; after moving to `$4000/$6000`, it no longer crashed but rendered only a rectangle. Need simpler 3D projection probe. |
 | `turbo_test.prg` | SUPERSEDED | Combined polygon/turbo test was too entangled. Use `turbo_probe.prg` for turbo and a future 3D probe for rendering. |
 
@@ -175,7 +185,6 @@ For visual hardware probes, create or provide an expected-screen mockup before t
 
 - `terrain_probe.prg`
 - Expected visual result: a rough/background trapezoid, a narrowing fairway wedge, a small green near the horizon, and water/bunker side patches.
-- Expected-screen mockup: `docs/mockups/terrain_probe_expected.svg`.
 - Hardware result: PARTIAL PASS / close visual match.
 - Next rendering step: add labels or simpler landmark geometry for unambiguous visual comparison, then reintroduce painter sorting with terrain-like shapes.
 
@@ -183,7 +192,6 @@ For visual hardware probes, create or provide an expected-screen mockup before t
 
 - `terrain_landmark_probe.prg`
 - Expected visual result: same rough/fairway/green/water/bunker layout, plus center/horizon reference lines and vector-drawn labels `F`, `G`, `W`, `B`, `L`, `R`. There should be no title/footer text and no long top text bar.
-- Expected-screen mockup: `docs/mockups/terrain_landmark_probe_expected.svg`.
 - Current build uses vector-drawn line letters, no `bm_put_string()` calls, and screen RAM at `$5000`.
 - Label visibility result: PASS; all six labels appeared.
 - Calibration result: PASS; labels and guide lines were usable.
@@ -193,9 +201,8 @@ For visual hardware probes, create or provide an expected-screen mockup before t
 
 - `painter_sort_probe.prg`
 - Expected visual result: overlapping rough/fairway/water/bunker/green shapes sorted back-to-front, with labels `F`, `G`, `W`, and `B`.
-- Expected-screen mockup: `docs/mockups/painter_sort_probe_expected.svg`.
 - Current build uses green foreground on black background and black backing boxes behind the vector labels.
-- The source intentionally stores polygons in a scrambled order; the sorted hardware image should match the mockup rather than the source order.
+- The source intentionally stores polygons in a scrambled order; the sorted hardware image should match the intended sorted terrain layout rather than the source order.
 - Hardware result: PASS, with label spacing/clustering still worth tracking.
 - Next rendering step: reintroduce camera/view matrix setup while keeping painter-sorted terrain and green/black diagnostic output.
 
@@ -203,7 +210,6 @@ For visual hardware probes, create or provide an expected-screen mockup before t
 
 - `camera_view_probe.prg`
 - Expected visual result: similar green/black sorted terrain view, but generated from world-space terrain transformed through a manual camera/view matrix before projection.
-- Expected-screen mockup: `docs/mockups/camera_view_probe_expected.svg`.
 - The probe avoids matrix-combine ambiguity by transforming world points through the view matrix first, then projecting.
 - Hardware result: PASS.
 - Next rendering step: AFLI display proof with a synthetic color-band/gradient screen before attempting AFLI terrain rendering.
@@ -212,7 +218,7 @@ For visual hardware probes, create or provide an expected-screen mockup before t
 
 - `afli_probe.prg` and `afli_probe_asm.prg` both failed with a similar visible symptom: fast flashing plus a thick horizontal line scrolling from top to bottom and repeating.
 - Both probes attempted a synthetic FLI/AFLI stripe screen using 8 screen RAM pages at `$4000,$4400,...,$5C00` and bitmap RAM at `$6000`.
-- The expected result was thin one-pixel horizontal color stripes with black vertical divider columns, shown in `docs/mockups/afli_probe_expected.svg` and `docs/mockups/afli_probe_asm_expected.svg`.
+- The intended result was thin one-pixel horizontal color stripes with black vertical divider columns; the retired SVG mockups did not prove useful for judging this AFLI behavior.
 - `fli_window_irq_probe.prg` narrowed the failure but did not fix it: the left black bar was visible, and the moving band stayed in the upper half rather than scrolling through the full screen.
 - `rasterirq_bitmap_bars_probe.prg` showed the mockup was not accurate for standard hires bitmap border/background changes, but it did not reproduce the prior full-screen flashing. Treat Oscar64 rasterirq as broadly alive and keep the left-edge shimmer as a timing artifact to track.
 - `fli_d011_only_irq_probe.prg` still flashed and showed a small moving upper-left rectangle. The likely failure is the unbounded exact-raster wait inside the IRQ callout: if the target line is missed, the ISR waits almost a full frame and disrupts the display.
@@ -240,7 +246,41 @@ For visual hardware probes, create or provide an expected-screen mockup before t
 - `afli_kernel80_d011_phase3_probe.prg` still produced the large black rectangle, so phase shifting alone is not enough.
 - `afli_kernel32_d011_phase3_probe.prg` stayed stable but reduced the black rectangle into a shorter wide horizontal bar, matching the shorter 32-line forced-FLI window.
 - `afli_kernel32_d011_early_probe.prg` stayed stable but removed the horizontal bars, which suggests it wrote the next `$D011` value before the current line's badline latch.
-- The next step is `afli_kernel32_d011_latched_probe.prg`, which holds the current `$D011` value through the latch window before writing the next value.
+- `afli_kernel32_d011_latched_probe.prg` stayed stable but still had no horizontal bands and showed a medium black rectangle.
+- `afli_d011_phase_sweep_probe.prg` stayed stable and reduced the black artifact to about three rows high, indicating phase-dependent behavior.
+- `afli_d011_phase_blocks_probe.prg` stayed stable and showed five tiny black bars, but phase identity was still unclear.
+- `afli_d011_phase_color_rows_probe.prg` stayed stable but still showed many one-row bars and side-edge shimmer, so fixed loop-counter phase is not identifying a clean answer.
+- Gate 0A analyzer is now available at `src/tools/vice_screenshot_analyzer/analyze_vice_png.py`. It validated the calibrated `afli_kernel80_d011_only_probe.prg` VICE capture by detecting the large black rectangle and vertical bar structure with concrete pixel bounds.
+- `afli_d011_d012sync_probe.prg` was captured and analyzed in VICE, then checked on real C64U hardware. Hardware matched the VICE capture closely enough to trust the analyzer workflow for the next AFLI diagnostics. The D012-sync probe was stable and did not show the same wide black rectangle as the calibrated D011-only failure, but it retained black vertical bar structure with colored AFLI-like bands/blocks.
+- Next, rerun and analyze the compact AFLI/raster ladder in VICE before additional subjective hardware tests. Do not rerun every historical standard-hires or split-slot probe unless a specific question needs it. The planned analyzer batch is:
+  - `afli_kernel80_d011_only_probe.prg` — calibrated failure baseline.
+  - `afli_kernel80_d011_const_probe.prg` — repeated constant `$D011=$3B` control.
+  - `afli_kernel80_d018_only_probe.prg` — compact `$D018`-only control.
+  - `afli_d011_phase_sweep_probe.prg` — packed phase sweep.
+  - `afli_d011_phase_blocks_probe.prg` — separated phase bands.
+  - `afli_d011_phase_color_rows_probe.prg` — colored row phase diagnostic.
+  - `afli_d011_d012sync_probe.prg` — current hardware-matching D012-derived y-scroll diagnostic.
+- Compare this batch as a sequence using palette, solid-region bounds, horizontal/vertical bars, likely shifted bands, and diffs from the calibrated failure baseline.
+
+### Gate 0A: VICE Screenshot Analyzer
+
+**Purpose:** turn VICE captures into deterministic visual evidence before each new AFLI hardware test.
+
+**Status:** IMPLEMENTED / IN USE
+
+**Tests:**
+- Use `src/tools/vice_screenshot_analyzer/analyze_vice_png.py` to read VICE PNG screenshots.
+- Scan pixels in strict top-left to bottom-right order and store exact RGB values as reconstructable per-row color runs.
+- Report image size, exact palette, per-row color runs, large solid-region bounding boxes, horizontal bars, vertical bars, and likely shifted bands.
+- Support screenshot-to-screenshot comparison, especially against a known calibrated hardware-matching capture.
+- Use the calibrated `afli_kernel80_d011_only_probe.prg` VICE capture as the failure baseline fixture.
+- Use `afli_d011_d012sync_probe.prg` as the first current diagnostic confirmed to match real C64U hardware.
+- Rerun the compact AFLI/raster batch listed above in VICE and preserve analyzer JSON reports alongside the screenshots.
+
+**Pass criteria:**
+- The analyzer reports the known calibrated capture's large black rectangle and vertical black/white bar regions with concrete pixel bounds. COMPLETE.
+- The same tool can summarize the next AFLI diagnostic capture without relying on manual visual interpretation. COMPLETE for `afli_d011_d012sync_probe.prg`.
+- Hardware reports only need to confirm whether the C64U screen matches the VICE capture, unless VICE and hardware diverge. CONFIRMED for `afli_d011_d012sync_probe.prg`.
 
 ### Gate 1: Port Known-Good REU Helper
 
@@ -281,8 +321,9 @@ For visual hardware probes, create or provide an expected-screen mockup before t
 
 **Tests:**
 - Debug or replace the current AFLI raster routine after both `afli_probe.prg` and `afli_probe_asm.prg` produced fast flashing plus a thick scrolling horizontal band.
-- Run `afli_kernel32_d011_latched_probe.prg` to test whether compact `$D011` FLI forcing works when the current y-scroll value is held through the badline latch and the next value is written later in the line.
-- If post-latch 32 lines passes, carry that timing model back to the 80-line kernel and then reintroduce `$D018` page switching.
+- Run `afli_d011_d012sync_probe.prg` to test a self-synchronizing compact `$D011` loop using the actual raster low bits.
+- If it still produces repeated bars, stop loop-counter phase testing and port a known-good FLI/AFLI display kernel.
+- If every phase band still rectangles, stop hand-tuning compact loops and port a known-good FLI/AFLI display kernel.
 - Re-run a synthetic AFLI stripe pattern using 8 screen RAM banks only after the raster scheduling model has been corrected.
 - Show deliberately different colors per 8x1 strip.
 - Verify the left-edge FLI bug behavior.

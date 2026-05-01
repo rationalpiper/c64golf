@@ -5,7 +5,9 @@
 
 This document captures what was actually observed on hardware. Treat it as project memory: when a test passes, fails, or teaches a hardware-specific lesson, record it here before changing the architecture.
 
-For future visual PRGs, include an expected-screen mockup before hardware testing. This makes visual pass/fail reports less ambiguous and preserves what the test was intended to show.
+Expected-screen SVG mockups are retired for low-level raster/AFLI diagnostics because they did not match observed hardware behavior. Use VICE screenshots, hardware observations, and concrete stability/artifact notes as the visual baseline instead.
+
+VICE has been calibrated against real hardware for `afli_kernel80_d011_only_probe.prg`: both showed the same stable blue-border/vertical-bar pattern with the large black rectangle in the upper half. The Gate 0A host-side PNG analyzer is now implemented at `src/tools/vice_screenshot_analyzer/analyze_vice_png.py`; it scans exact RGB pixels, reports palette/runs/regions/bars/shift candidates, and produces screenshot diffs. `afli_d011_d012sync_probe.prg` was captured and analyzed in VICE, then checked on real C64U hardware; the hardware image matched the VICE capture and the written analyzer-based description was confirmed accurate. Next AFLI diagnostics should use analyzer reports as the visual ledger before new hardware runs.
 
 ## Current Hardware Test Results
 
@@ -21,11 +23,11 @@ For future visual PRGs, include an expected-screen mockup before hardware testin
 | `turbo_probe.prg` after U64 menu change | PASS | User reported turbo was about `14x`, then `13x` on a repeat run. | `$D031` software turbo works when the C64U menu is set correctly. Measured speedup is less than theoretical 48x, but enough to validate turbo-assisted redraw as real. Use `13x-14x` as the current observed range. |
 | `projection_probe.prg` | PASS | Drew a 3D line drawing. User observed two white bars above/below the box were asymmetric, extending farther left than right. | Basic Oscar64 `mat4_make_perspective()` plus `vec3_project()` works on hardware. The asymmetry should be tracked, but it does not block moving to a simple filled projected polygon probe. |
 | `filled_projection_probe.prg` | PASS | Drew three white rectangles longer horizontally than vertically; two thinner bars near top/bottom and a larger filled middle rectangle. User later noted the larger middle rectangle was somewhat to the right of the other two. | Projected coordinates can feed `bm_polygon_fill()` successfully on hardware. The rectangular appearance is expected because this probe used quads parallel to the camera plane rather than golf-ground trapezoids. Track the rightward offset with the earlier projection asymmetry before trusting final camera/framing math. |
-| `terrain_probe.prg` | PARTIAL PASS | Compared with `docs/mockups/terrain_probe_expected.svg`, user reported the hardware output was "close." | Terrain-shaped projected fills are broadly working, but visual calibration/framing still needs more precise comparison before declaring this layer clean. |
+| `terrain_probe.prg` | PARTIAL PASS | User reported the hardware output was close to the intended terrain layout. | Terrain-shaped projected fills are broadly working, but visual calibration/framing still needs more precise comparison before declaring this layer clean. |
 | `terrain_landmark_probe.prg` first build | PARTIAL/FAIL | Landmark crosses appeared, but letters did not. User saw a plus and a one-cell solid white rectangle where each letter should be. Also saw a long one-row white bar at the top, extending farther left than right. | Projected landmark positions rendered, but `bm_put_string()` text was not reliable enough for calibration. Rebuilt the same PRG with no text rendering at all: vector-drawn letters only, no title/footer strings. |
 | `terrain_landmark_probe.prg` vector-label build | PASS | User saw all six labels: `L`, `G`, `R`, `W`, `F`, and `B`. | Vector-drawn labels work on hardware. Avoid `bm_put_string()` for visual calibration probes unless text rendering itself is under test. |
 | `terrain_landmark_probe.prg` calibration check | PASS | User confirmed the labels were in the expected regions and the guide lines were usable. | View-space terrain projection is calibrated well enough to proceed to painter sorting with terrain-like overlapping shapes. |
-| `painter_sort_probe.prg` first build | PARTIAL | User saw `+B` on the right and likely `+W` on the left; did not see `F`; mockup also made `G` hard/missing. Fairway shape seemed correctly rendered. | Painter-sorted terrain geometry is promising, but white labels over white fairway/green were not visible enough. Rebuilt with black backing boxes behind every vector label and updated the mockup. |
+| `painter_sort_probe.prg` first build | PARTIAL | User saw `+B` on the right and likely `+W` on the left; did not see `F`; the expected visual reference also made `G` hard/missing. Fairway shape seemed correctly rendered. | Painter-sorted terrain geometry is promising, but white labels over white fairway/green were not visible enough. Rebuilt with black backing boxes behind every vector label. |
 | `painter_sort_probe.prg` green/black build | PASS | User reported it worked and saw `G` plus `WFB`. | Painter-sorted terrain geometry and vector labels are visible on hardware. Track the `WFB` clustering/spacing before using this as final calibration, but the painter-sort layer is feasible. |
 | `camera_view_probe.prg` | PASS | User reported it worked. | Manual camera/view matrix setup works on hardware when layered onto green/black painter-sorted diagnostic terrain. This clears the main standard-hires 3D terrain pipeline risk before AFLI. |
 | `afli_probe.prg` | FAIL / INFORMATIVE | User saw very fast flashing, with a thick horizontal line scrolling from top to bottom and repeating. | Display memory setup is probably alive, but the C-driven raster loop is not timing-stable enough for FLI/AFLI. Move the per-raster writes into assembly and schedule each line from the previous raster line. |
@@ -56,7 +58,11 @@ For future visual PRGs, include an expected-screen mockup before hardware testin
 | `afli_kernel80_d011_phase3_probe.prg` | STABLE / LARGE BLACK RECTANGLE | User reported it was stable, but the black rectangle in the upper half returned. | Shifting the y-scroll phase to `(Y + 3) & 7` did not fix compact FLI forcing. Next test shortens the compact forced-FLI window to check whether the failure is duration/CPU-pressure related. |
 | `afli_kernel32_d011_phase3_probe.prg` | STABLE / SHORT BLACK RECTANGLE | User reported it was completely stable with a black rectangle, but only half the prior height: a wide black horizontal bar toward the top of the screen. | Shortening the forced-FLI window shortened the artifact. The rectangle is directly tied to the active `$D011` y-scroll forcing window, not cumulative instability. Next test moves the `$D011` write earlier in each scanline. |
 | `afli_kernel32_d011_early_probe.prg` | STABLE / BLACK RECTANGLE, NO BARS | User reported it was stable, missing horizontal color bars, had a blue border interrupted by a wide black rectangle toward the top, and had white/black vertical lines beneath the rectangle. | Writing the next `$D011` value immediately after `$D012` changes is too early for the current line's badline latch; it removes the intended horizontal bands while the black rectangle remains. Next hold the current value through the latch window before writing the next value. |
-| `afli_kernel32_d011_latched_probe.prg` | READY FOR HARDWARE TEST | Built locally with Oscar64 `-dNUM_IRQS=4`, copied to USB as `E:\afli_kernel32_d011_latched_probe.prg`, and SHA256 verified against the local build. Expected mockup is `docs/mockups/afli_kernel32_d011_latched_probe_expected.svg`. | Sets the first line's `$D011` before the window, then waits for each new raster line and writes the next line's `$D011` only after the current line has had a chance to latch. This brackets the valid FLI timing window from the other side. |
+| `afli_kernel32_d011_latched_probe.prg` | STABLE / MEDIUM BLACK RECTANGLE, NO BARS | User reported it was stable but had no horizontal color bands: a medium horizontal black rectangle toward the top, blue border interrupted by the black rectangle and below it, then white/black vertical lines of varied width. | Holding the current `$D011` value briefly through the line-start latch and then writing the next value still does not produce correct forced-FLI output. Next use one PRG to sweep all eight `$D011` phase offsets. |
+| `afli_d011_phase_sweep_probe.prg` | STABLE / SMALL BLACK RECTANGLE | User reported it was stable. There were horizontal rows of a few different colors on the left and right outside the center area, white/black vertical lines in the center area, and a black rectangle about 3 rows high toward the top. | The all-phase sweep changes the failure shape substantially: the artifact is much smaller than the single-phase 32-line bar. Phase-dependent behavior is real, but the packed bands are too hard to map by eye. Next test separates the phase bands with normal-display gaps. |
+| `afli_d011_phase_blocks_probe.prg` | STABLE / FIVE SMALL BLACK BARS | User reported it was stable with five black horizontal bars: three one row high and two two rows high. The center was black/white vertical lines interrupted by the bars. Color bands appeared outside the center toward the top, with a couple slight incorrect-looking offsets, plus two small grey rectangles in the upper half. | Separating phase bands preserves the improved small-artifact behavior but still does not make phase identity clear enough. Next test aligns phase bands to character rows and colors the bitmap attribute rows themselves. |
+| `afli_d011_phase_color_rows_probe.prg` | STABLE / MANY ONE-ROW BLACK BARS | User reported a number of one-row black horizontal bars across the middle. The middle had colored rows and some white. Horizontal color bands appeared on the left and right sides, and both sides had slight flashing that looked like a rapid one-pixel shift at the color-band edges. | The colored row map remained stable but still did not identify a clean fixed phase. The side-edge shimmer suggests the loop-counter phase is not the right abstraction. Next test derives y-scroll from the actual `$D012 & 7` value each line. |
+| `afli_d011_d012sync_probe.prg` | STABLE / MATCHES VICE | VICE capture and real C64U hardware matched. User confirmed the analyzer-based written description was accurate. The screen showed a blue border/background, colored AFLI-like bands/blocks, and persistent black vertical bar structure, but not the same wide black rectangle as the calibrated D011-only failure. | Uses one 80-line compact kernel and writes `$D011 = ($D012 & 7) | $38` for each forced-FLI line. Gate 0A is useful: continue with analyzer-backed comparison across the compact AFLI/raster probe subset before deciding whether to keep tuning or port a known-good FLI/AFLI kernel. |
 
 ## Required C64U Turbo Setting
 
@@ -112,7 +118,7 @@ What is proven:
 - `bm_polygon_fill` works for fixed 2D screen-space polygons.
 - Oscar64 `vector3d` projection works well enough to draw a 3D wireframe on hardware.
 - Filled polygons using projected 3D coordinates work on hardware.
-- Terrain-shaped projected fills are close to the expected mockup on hardware.
+- Terrain-shaped projected fills were close to the intended terrain layout on hardware.
 - Vector-drawn calibration labels work on hardware.
 - View-space terrain landmark placement is calibrated well enough for the next graphics layer.
 - Painter-sorted overlapping terrain shapes render visibly on hardware.
@@ -153,7 +159,6 @@ Completed terrain probe:
 - Source: `src/c64/game/terrain_probe.c`
 - Build output: `build/terrain_probe.prg`
 - USB test file: `terrain_probe.prg`
-- Expected-screen mockup: `docs/mockups/terrain_probe_expected.svg`
 - Hardware result: PARTIAL PASS / close visual match.
 
 Next graphics test:
@@ -162,9 +167,8 @@ Next graphics test:
 - Source: `src/c64/game/terrain_landmark_probe.c`
 - Build output: `build/terrain_landmark_probe.prg`
 - USB test file: `terrain_landmark_probe.prg`
-- Expected-screen mockup: `docs/mockups/terrain_landmark_probe_expected.svg`
 - Current build uses vector-drawn labels and no `bm_put_string()` calls, after the first build showed only crosses/solid blocks and a long top white bar.
-- Hardware result: PASS for label visibility and calibration against the mockup.
+- Hardware result: PASS for label visibility and calibration against the intended layout.
 
 Next graphics test:
 
@@ -172,7 +176,6 @@ Next graphics test:
 - Source: `src/c64/game/painter_sort_probe.c`
 - Build output: `build/painter_sort_probe.prg`
 - USB test file: `painter_sort_probe.prg`
-- Expected-screen mockup: `docs/mockups/painter_sort_probe_expected.svg`
 - Current build uses green foreground on black background, plus black backing boxes behind vector labels so `F` and `G` remain visible over solid terrain.
 - Hardware result: PASS; user saw `G` and `WFB`.
 
@@ -182,7 +185,6 @@ Next graphics test:
 - Source: `src/c64/game/camera_view_probe.c`
 - Build output: `build/camera_view_probe.prg`
 - USB test file: `camera_view_probe.prg`
-- Expected-screen mockup: `docs/mockups/camera_view_probe_expected.svg`
 - Hardware result: PASS.
 
 Next graphics test:
@@ -191,9 +193,6 @@ Next graphics test:
 - Failed sources to inspect:
   - `src/c64/game/afli_probe.c`
   - `src/c64/game/afli_probe_asm.c`
-- Expected-screen mockups:
-  - `docs/mockups/afli_probe_expected.svg`
-  - `docs/mockups/afli_probe_asm_expected.svg`
 - Both probes used 8 screen RAM pages at `$4000,$4400,...,$5C00` and bitmap RAM at `$6000`.
 - Both probes were expected to show thin one-pixel horizontal color stripes with black vertical divider columns.
 - Actual hardware result for both was fast flashing plus a thick horizontal line scrolling from top to bottom and repeating.
@@ -202,14 +201,12 @@ Next graphics test:
   - Source: `src/c64/game/fli_window_irq_probe.c`
   - Build output: `build/fli_window_irq_probe.prg`
   - USB test file: `fli_window_irq_probe.prg`
-  - Expected-screen mockup: `docs/mockups/fli_window_irq_probe_expected.svg`
   - Result: FAIL / INFORMATIVE. Still flashed, but the left black vertical bar was visible and the moving horizontal band stayed confined to a range in the upper half.
   - Interpretation: display memory setup is alive; rasterirq scheduling/windowing narrowed the failure but did not stabilize the FLI cadence.
 - New diagnostic to run next:
   - Source: `src/c64/game/rasterirq_bitmap_bars_probe.c`
   - Build output: `build/rasterirq_bitmap_bars_probe.prg`
   - USB test file: `rasterirq_bitmap_bars_probe.prg`
-  - Expected-screen mockup: `docs/mockups/rasterirq_bitmap_bars_probe_expected.svg`
   - Purpose: verify Oscar64 rasterirq stability in normal hires bitmap mode with no FLI `$D011` forcing.
   - Result: PARTIAL PASS / MOCKUP WRONG. The screen did not match the mockup, but also did not show the earlier full-screen flashing. User saw central horizontal white/black bars, color bands stronger at the left/right sides, and slight far-left vertical shimmer where colors met.
   - Interpretation: standard hires rasterirq scheduling is broadly working; the mockup was inaccurate for border/background writes in hires bitmap mode. Continue tracking the left-edge shimmer, but focus the AFLI blocker on FLI badline forcing.
@@ -217,7 +214,6 @@ Next graphics test:
   - Source: `src/c64/game/fli_d011_only_irq_probe.c`
   - Build output: `build/fli_d011_only_irq_probe.prg`
   - USB test file: `fli_d011_only_irq_probe.prg`
-  - Expected-screen mockup: `docs/mockups/fli_d011_only_irq_probe_expected.svg`
   - Purpose: test `$D011` FLI badline forcing only, using one screen page, disabled CIA IRQs, and Oscar64's non-KERNAL raster IRQ path.
   - Result: FAIL / INFORMATIVE. User saw vertical black lines, many flashing colored horizontal bands from top to bottom, and a small white rectangle moving in the upper-left.
   - Interpretation: the IRQ callout probably missed its target raster and waited almost a full frame inside the ISR. Do not use an unbounded exact-raster wait inside raster IRQ callouts.
@@ -225,7 +221,6 @@ Next graphics test:
   - Source: `src/c64/game/fli_d011_slots_probe.c`
   - Build output: `build/fli_d011_slots_probe.prg`
   - USB test file: `fli_d011_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/fli_d011_slots_probe_expected.svg`
   - Purpose: test closely spaced `$D011` writes as direct Oscar64 rasterirq slots, with no IRQ callout and no internal raster wait.
   - Result: PASS / MOCKUP WRONG. This was the first probe without flashing or scrolling. User saw colored horizontal bars from top to bottom and consistent regular vertical black bars; the exact mockup was inaccurate.
   - Interpretation: direct rasterirq `$D011` slots are stable. Avoid IRQ callouts with unbounded raster waits for FLI.
@@ -233,7 +228,6 @@ Next graphics test:
   - Source: `src/c64/game/fli_d011_d018_slots_probe.c`
   - Build output: `build/fli_d011_d018_slots_probe.prg`
   - USB test file: `fli_d011_d018_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/fli_d011_d018_slots_probe_expected.svg`
   - Purpose: reintroduce `$D018` AFLI screen-page switching while keeping the stable direct rasterirq slot strategy.
   - Result: FAIL / CRASH. It crashed straight to BASIC `READY.`
   - Interpretation: dense combined `$D011+$D018` direct slots are unsafe as written. Isolate `$D018` before retrying full AFLI timing.
@@ -241,7 +235,6 @@ Next graphics test:
   - Source: `src/c64/game/d018_sparse_slots_probe.c`
   - Build output: `build/d018_sparse_slots_probe.prg`
   - USB test file: `d018_sparse_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/d018_sparse_slots_probe_expected.svg`
   - Purpose: test sparse `$D018` screen-page switching with `$D011` held normal and no FLI badline forcing.
   - Result: PASS / VISUAL OFFSETS. It stayed stable and did not crash. User saw a thin horizontal line over a large black column and wide horizontal color bands on the right side that were slightly offset.
   - Interpretation: `$D018` switching itself is safe. The offset likely comes from changing `$D018` during an active visible raster line.
@@ -249,7 +242,6 @@ Next graphics test:
   - Source: `src/c64/game/d018_preline_slots_probe.c`
   - Build output: `build/d018_preline_slots_probe.prg`
   - USB test file: `d018_preline_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/d018_preline_slots_probe_expected.svg`
   - Purpose: schedule sparse `$D018` screen-page switches a few raster lines earlier than the intended visible bands.
   - Result: PARTIAL / OFFSET PERSISTS. User saw flashing on the lower edge of each color band on the left; right-side color bands were stable but still offset.
   - Interpretation: generic preline timing is not enough. `$D018` page switches need to respect normal bitmap badline/screen-fetch timing.
@@ -257,7 +249,6 @@ Next graphics test:
   - Source: `src/c64/game/d018_badline_aligned_probe.c`
   - Build output: `build/d018_badline_aligned_probe.prg`
   - USB test file: `d018_badline_aligned_probe.prg`
-  - Expected-screen mockup: `docs/mockups/d018_badline_aligned_probe_expected.svg`
   - Purpose: schedule sparse `$D018` page switches one raster before normal bitmap badlines with `$D011=$3B`.
   - Result: PASS / MINOR EDGE ARTIFACT. Stable, no flashing, and visually as expected except the top white band seemed to miss a single pixel at the left margin, filled by the brown border above.
   - Interpretation: badline-aligned sparse `$D018` switching is the correct model for stable page changes. Track tiny left-edge artifacts separately.
@@ -265,7 +256,6 @@ Next graphics test:
   - Source: `src/c64/game/afli_split_slots_probe.c`
   - Build output: `build/afli_split_slots_probe.prg`
   - USB test file: `afli_split_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split_slots_probe_expected.svg`
   - Purpose: combine `$D018` and `$D011` using separate rasterirq slots rather than a dense same-slot write bundle.
   - Result: PASS / MOCKUP WRONG. Completely stable, no flashing. Visual did not match mockup but looked plausibly correct for the synthetic AFLI-like pattern.
   - Interpretation: split `$D018`/`$D011` slots are stable over 8 test lines. Scale the window carefully.
@@ -273,7 +263,6 @@ Next graphics test:
   - Source: `src/c64/game/afli_split16_slots_probe.c`
   - Build output: `build/afli_split16_slots_probe.prg`
   - USB test file: `afli_split16_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split16_slots_probe_expected.svg`
   - Purpose: scale the stable split-slot AFLI-like timing from 8 lines to 16 lines.
   - Result: PASS. Stable and looked correct. User saw four horizontal single-cell rows with differently colored squares and one short right-side bar with black/red squares.
   - Interpretation: split-slot timing scales to 16 AFLI-like lines.
@@ -281,7 +270,6 @@ Next graphics test:
   - Source: `src/c64/game/afli_split32_slots_probe.c`
   - Build output: `build/afli_split32_slots_probe.prg`
   - USB test file: `afli_split32_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split32_slots_probe_expected.svg`
   - Purpose: scale the stable split-slot AFLI-like timing from 16 lines to 32 lines.
   - Result: INVALID / INFORMATIVE. It looked identical or nearly identical to the 16-line probe.
   - Interpretation: map review showed the scheduler tables stayed at the Oscar64 default 16 slots. The source-level `#define NUM_IRQS 66` did not affect the separately compiled `rasterirq.c`.
@@ -290,7 +278,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=66`
   - Build output: `build/afli_split32_slots_probe_wide.prg`
   - USB test file: `afli_split32_slots_probe_wide.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split32_slots_probe_expected.svg`
   - Purpose: rerun the 32-line split-slot AFLI-like timing with correctly sized Oscar64 rasterirq scheduler tables.
   - Result: PASS / MINOR OFFSETS. Completely stable and almost perfect, with only a few very minor one-pixel-tall possible offsets roughly 8 pixels wide.
   - Interpretation: corrected split-slot timing scales to 32 lines when Oscar64 `rasterirq.c` is compiled with the larger `NUM_IRQS` value.
@@ -299,7 +286,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=132`
   - Build output: `build/afli_split64_slots_probe.prg`
   - USB test file: `afli_split64_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split64_slots_probe_expected.svg`
   - Purpose: scale the stable split-slot AFLI-like timing from 32 lines to 64 lines.
   - Result: PASS / MINOR OFFSETS. Completely stable, with only a tiny local artifact roughly 3 pixels tall by 8 pixels wide where a color row appeared to start inside another.
   - Interpretation: split-slot timing scales to 64 lines. The artifact is local enough to debug later as content/phase alignment rather than treating the raster model as failed.
@@ -309,7 +295,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=164`
   - Build output: `build/afli_split80_slots_probe.prg`
   - USB test file: `afli_split80_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split80_slots_probe_expected.svg`
   - Purpose: scale the stable split-slot AFLI-like timing from 64 lines to 80 lines, the approximate planned gameplay sky-band height.
   - Result: STABLE / NO RASTER COLOR. Completely stable, but showed only white and black vertical bars with no color at all.
   - Interpretation: 80 lines via 162 separate rasterirq slots exceeds the practical scaling of this diagnostic method. AFLI should not yet be considered infeasible; the likely next architecture is a compact 80-line display kernel entered from a raster IRQ rather than one IRQ slot per register write.
@@ -319,7 +304,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=148`
   - Build output: `build/afli_split72_slots_probe.prg`
   - USB test file: `afli_split72_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split72_slots_probe_expected.svg`
   - Purpose: bracket the slot-scheduler limit between the passing 64-line probe and the monochrome 80-line probe.
   - Result: STABLE / COLOR FLASH THEN MONOCHROME. A brief flash of some colors, then stable black and white vertical bars of different widths.
   - Interpretation: 72 lines via 146 separate rasterirq slots is also beyond the practical scaling limit of this diagnostic method.
@@ -329,7 +313,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=140`
   - Build output: `build/afli_split68_slots_probe.prg`
   - USB test file: `afli_split68_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split68_slots_probe_expected.svg`
   - Purpose: bracket the slot-scheduler limit between the passing 64-line probe and the monochrome 72-line probe.
   - Result: STABLE / COLOR FLASH THEN MONOCHROME. It looked identical to the 72-line result: brief color at startup, then stable black and white vertical lines.
   - Interpretation: the common failing boundary is likely not slot count alone. The 64-line probe restores normal mode below raster 128; the 68-line and larger probes restore at or above 128. Oscar64 rasterirq clears `$D011` bit 7 and writes only `$D012`, so this library path does not directly schedule rows 128+.
@@ -339,7 +322,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=164`
   - Build output: `build/afli_split80_pre128_probe.prg`
   - USB test file: `afli_split80_pre128_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split80_pre128_probe_expected.svg`
   - Purpose: repeat the 80-line/162-slot scheduler stress while keeping all scheduled rows below raster 128.
   - Result: STABLE / COLOR FLASH THEN CYAN-MONOCHROME. Brief color flash, then stable black/cyan vertical lines with a thin black horizontal cap toward the top.
   - Interpretation: the 80-line failure is not only caused by crossing raster 128. The one-slot-per-register-write scheduler model is too large at 162 active slots.
@@ -349,7 +331,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=136`
   - Build output: `build/afli_split66_slots_probe.prg`
   - USB test file: `afli_split66_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split66_slots_probe_expected.svg`
   - Purpose: bracket the practical many-slot limit just above the passing 64-line probe while keeping all scheduled rows below 128.
   - Result: STABLE / COLOR FLASH THEN MONOCHROME. A flash of color, then stable black and white vertical lines of different widths.
   - Interpretation: 134 active slots is beyond the practical limit of this diagnostic scheduler model, independent of raster 128 high-bit handling.
@@ -359,7 +340,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=136`
   - Build output: `build/afli_split65_slots_probe.prg`
   - USB test file: `afli_split65_slots_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_split65_slots_probe_expected.svg`
   - Purpose: bracket the practical many-slot limit between the passing 64-line/130-slot probe and the failing 66-line/134-slot probe.
   - Result: STABLE / COLOR FLASH THEN MONOCHROME. Same exact result as 66 lines: color flash, then stable black and white vertical lines.
   - Interpretation: 132 active slots already fails. The practical split-slot scheduler ceiling is the passing 64-line / 130-active-slot probe.
@@ -369,7 +349,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=4`
   - Build output: `build/afli_kernel80_irq_probe.prg`
   - USB test file: `afli_kernel80_irq_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_kernel80_irq_probe_expected.svg`
   - Purpose: test an 80-line AFLI-like display kernel entered from one Oscar64 raster IRQ, avoiding the oversized one-slot-per-register-write schedule.
   - Result: STABLE / LARGE BLACK RECTANGLE. Completely stable, but vertical lines were interrupted by a very large black rectangle in the upper half.
   - Interpretation: compact-kernel entry and per-raster advancement are stable enough to pursue, but the combined `$D018`/`$D011` kernel's display contents/timing are not correct yet. The base vertical bars are expected outside the kernel band; the large rectangle is not final expected output.
@@ -379,7 +358,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=4`
   - Build output: `build/afli_kernel80_d018_only_probe.prg`
   - USB test file: `afli_kernel80_d018_only_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_kernel80_d018_only_probe_expected.svg`
   - Purpose: isolate the compact kernel's `$D018` page switching from `$D011` FLI badline forcing.
   - Result: PASS / MINOR TOP MARKER. Completely stable. Only visible issue was a very thin dark-grey horizontal bar capping the top of the vertical lines.
   - Interpretation: the compact `$D018` page-switching path is stable. The large rectangle in the combined compact kernel is likely caused by `$D011` FLI forcing, not by compact-kernel entry or `$D018` switching.
@@ -389,7 +367,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=4`
   - Build output: `build/afli_kernel80_d011_only_probe.prg`
   - USB test file: `afli_kernel80_d011_only_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_kernel80_d011_only_probe_expected.svg`
   - Purpose: isolate compact-kernel `$D011` FLI forcing from `$D018` page switching.
   - Result: STABLE / LARGE BLACK RECTANGLE. Completely stable, and the big black rectangle again appeared in the upper half.
   - Interpretation: the rectangle is caused by the compact `$D011` path. Next isolate whether it is caused by changing y-scroll for FLI forcing or by repeated `$D011` writes in the compact loop.
@@ -399,7 +376,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=4`
   - Build output: `build/afli_kernel80_d011_const_probe.prg`
   - USB test file: `afli_kernel80_d011_const_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_kernel80_d011_const_probe_expected.svg`
   - Purpose: keep compact per-line `$D011` writes but hold `$D011` at normal hires `$3B`.
   - Result: PASS / MINOR TOP LINE. Stable, no black rectangle, and looked correct. Vertical lines were capped by a thin horizontal black line.
   - Interpretation: repeated compact `$D011` writes are safe. The black rectangle is caused by the y-scroll variation used for FLI forcing.
@@ -409,7 +385,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=4`
   - Build output: `build/afli_kernel80_d011_phase3_probe.prg`
   - USB test file: `afli_kernel80_d011_phase3_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_kernel80_d011_phase3_probe_expected.svg`
   - Purpose: tune compact `$D011` FLI forcing by matching the y-scroll low bits to the expected raster phase, `(Y + 3) & 7`.
   - Result: STABLE / LARGE BLACK RECTANGLE. Stable, but the black rectangle in the upper half returned.
   - Interpretation: phase shifting the compact y-scroll forcing is not enough. Test a shorter compact FLI window to distinguish per-line timing from cumulative/duration pressure.
@@ -419,7 +394,6 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=4`
   - Build output: `build/afli_kernel32_d011_phase3_probe.prg`
   - USB test file: `afli_kernel32_d011_phase3_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_kernel32_d011_phase3_probe_expected.svg`
   - Purpose: keep the same compact `$D011` phase-3 forcing path but reduce the forced-FLI duration from 80 lines to 32.
   - Result: STABLE / SHORT BLACK RECTANGLE. Completely stable, but the rectangle remained as a wide black horizontal bar toward the top of the screen at about half the prior height.
   - Interpretation: shortening the forced-FLI window proportionally shortened the artifact. The failure is tied to the active `$D011` forcing region rather than a long-duration runaway.
@@ -429,20 +403,63 @@ Next graphics test:
   - Build command includes: `-dNUM_IRQS=4`
   - Build output: `build/afli_kernel32_d011_early_probe.prg`
   - USB test file: `afli_kernel32_d011_early_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_kernel32_d011_early_probe_expected.svg`
   - Purpose: keep the same 32-line y-scroll sequence, but make the `$D011` store the first operation in the per-line loop.
   - Result: STABLE / BLACK RECTANGLE, NO BARS. Stable, but missing horizontal color bars. The blue border was interrupted by a wide black rectangle toward the top, with white/black vertical lines beneath the rectangle.
   - Interpretation: storing the next `$D011` value immediately after `$D012` changes is too early for the current line's badline latch. It removes the intended horizontal bars instead of fixing the rectangle.
   - Build note: no per-line border-color writes; the next `$D011` value is prepared during the rest of the scanline.
-- New diagnostic to run next:
+- Diagnostic:
   - Source: `src/c64/game/afli_kernel32_d011_latched_probe.c`
   - Build command includes: `-dNUM_IRQS=4`
   - Build output: `build/afli_kernel32_d011_latched_probe.prg`
   - USB test file: `afli_kernel32_d011_latched_probe.prg`
-  - Expected-screen mockup: `docs/mockups/afli_kernel32_d011_latched_probe_expected.svg`
   - Purpose: keep the current `$D011` value through the line-start latch, then write the next value later in the line.
-  - Expected visual result: stable screen with horizontal bands restored and no wide black rectangle.
+  - Result: STABLE / MEDIUM BLACK RECTANGLE, NO BARS. Stable, but no horizontal color bands. User saw a medium horizontal black rectangle toward the top, a blue border interrupted by the black rectangle and below it, then white/black vertical lines of varied width.
+  - Interpretation: the short post-latch delay still does not land in a correct FLI forcing window. Phase and write timing remain unresolved.
   - Build note: adds four `NOP`s after the `$D012` transition before preparing/storing the next `$D011` value.
+- Diagnostic:
+  - Source: `src/c64/game/afli_d011_phase_sweep_probe.c`
+  - Build command includes: `-dNUM_IRQS=4`
+  - Build output: `build/afli_d011_phase_sweep_probe.prg`
+  - USB test file: `afli_d011_phase_sweep_probe.prg`
+  - Purpose: test all eight y-scroll phase offsets in one 64-line run, using 8-line phase bands and different border colors.
+  - Result: STABLE / SMALL BLACK RECTANGLE. Stable; user saw horizontal rows of a few different colors on the left and right outside the center area, white/black vertical lines in the center, and a black rectangle about 3 rows high toward the top.
+  - Interpretation: phase changes reduce the black artifact dramatically compared with the single-phase 32-line bar, but the compact packed sweep does not identify the best phase clearly enough.
+  - Build note: uses the same pre-line write shape as the earlier phase probes, but changes the phase every 8 lines.
+- Diagnostic:
+  - Source: `src/c64/game/afli_d011_phase_blocks_probe.c`
+  - Build command includes: `-dNUM_IRQS=4`
+  - Build output: `build/afli_d011_phase_blocks_probe.prg`
+  - USB test file: `afli_d011_phase_blocks_probe.prg`
+  - Purpose: repeat the eight phase offsets with four normal-display gap lines between phase bands.
+  - Result: STABLE / FIVE SMALL BLACK BARS. Stable with five black horizontal bars; three were one row high and two were two rows high. Center stayed black/white vertical lines interrupted by the bars; outside color bands appeared toward the top with slight offsets; two small grey rectangles were visible in the upper half.
+  - Interpretation: separated phase bands keep the artifact small, but the marker layout still does not identify the specific phase rows cleanly enough.
+  - Build note: total active diagnostic window is 92 lines: eight 8-line phase bands plus seven 4-line gaps.
+- Diagnostic:
+  - Source: `src/c64/game/afli_d011_phase_color_rows_probe.c`
+  - Build command includes: `-dNUM_IRQS=4`
+  - Build output: `build/afli_d011_phase_color_rows_probe.prg`
+  - USB test file: `afli_d011_phase_color_rows_probe.prg`
+  - Purpose: align the eight phase tests to alternating character rows and color those bitmap attribute rows directly.
+  - Result: STABLE / MANY ONE-ROW BLACK BARS. Stable with several one-row black horizontal bars across the middle. The middle had colored rows and some white. Left/right horizontal color bands had slight rapid one-pixel edge shifts.
+  - Interpretation: phase tests remain stable and small-artifact, but loop-counter phase mapping is still not clean. Derive y-scroll directly from `$D012` next.
+  - Build note: starts at raster 58 with 8 forced-FLI lines and 8 normal-display gap lines per phase, so phase rows should be easier to read.
+- New diagnostic to run next:
+  - Source: `src/c64/game/afli_d011_d012sync_probe.c`
+  - Build command includes: `-dNUM_IRQS=4`
+  - Build output: `build/afli_d011_d012sync_probe.prg`
+  - USB test file: `afli_d011_d012sync_probe.prg`
+  - Purpose: use `$D012 & 7` directly instead of a loop-counter phase for each forced-FLI line.
+  - Result: STABLE / MATCHES VICE. The hardware screen matched the VICE capture. The analyzer description was accurate: blue border/background, colored AFLI-like bands/blocks, persistent black vertical bar structure, and no recurrence of the same wide black rectangle from the calibrated D011-only failure.
+  - Build note: 80-line window starting near raster 58; no `$D018` switching yet.
+- Gate 0A analyzer batch to run next:
+  - `afli_kernel80_d011_only_probe.prg` — calibrated failure baseline.
+  - `afli_kernel80_d011_const_probe.prg` — repeated constant `$D011=$3B` control.
+  - `afli_kernel80_d018_only_probe.prg` — compact `$D018`-only control.
+  - `afli_d011_phase_sweep_probe.prg` — packed phase sweep.
+  - `afli_d011_phase_blocks_probe.prg` — separated phase bands.
+  - `afli_d011_phase_color_rows_probe.prg` — colored row phase diagnostic.
+  - `afli_d011_d012sync_probe.prg` — current hardware-matching D012-derived y-scroll diagnostic.
+  - Compare palette, solid-region bounds, horizontal/vertical bars, likely shifted bands, and screenshot diffs from the calibrated failure baseline. Do not rerun all older standard-hires or split-slot probes unless a specific question needs that evidence.
 
 ## REU Lessons
 
