@@ -1,0 +1,139 @@
+sections
+0a00 - 143e : DATA, code
+0bfc - 1508 : DATA, data
+1508 - 1595 : BSS, bss
+1598 - 3e00 : HEAP, heap
+3e00 - 4000 : STACK, stack
+00f7 - 00f7 : ZEROPAGE, zeropage
+0801 - 0853 : DATA, startup
+4000 - 4000 : SSTACK, sstack
+4000 - 4000 : SSTACK, fill_bitmap@stack
+4000 - 4000 : SSTACK, fill_screen_pages@stack
+4000 - 4000 : SSTACK, copy_sprite@stack
+4000 - 4000 : SSTACK, init_sprites@stack
+4000 - 4000 : SSTACK, vic_setmode@stack
+4000 - 4000 : SSTACK, rirq_init_tables@stack
+4000 - 4000 : SSTACK, rirq_init_kernal@stack
+4000 - 4000 : SSTACK, rirq_init_io@stack
+4000 - 4000 : SSTACK, rirq_build@stack
+4000 - 4000 : SSTACK, rirq_sort@stack
+4000 - 4000 : SSTACK, rirq_start@stack
+4000 - 4000 : SSTACK, stash_color_rect_to_reu@stack
+4000 - 4000 : SSTACK, set_golfer_layout@stack
+4000 - 4000 : SSTACK, set_sprite_phase@stack
+4000 - 4000 : SSTACK, set_golfer_layout_anim@stack
+4000 - 4000 : SSTACK, set_golfer_colors@stack
+4000 - 4000 : SSTACK, apply_sprite_animation@stack
+4000 - 4000 : SSTACK, draw_baked_marker@stack
+4000 - 4000 : SSTACK, fetch_color_rect_from_reu@stack
+4000 - 4000 : SSTACK, draw_color_marker@stack
+4000 - 4000 : SSTACK, main@stack
+
+regions
+0a00 - 3e00 : 1508, 0b95, main
+00f7 - 00ff : 0000, 0000, zeropage
+0801 - 0880 : 0853, 0052, startup
+
+objects
+00f7 - 00f7 : ZeroStart, START:zeropage
+00f7 - 00f7 : ZeroEnd, END:zeropage
+0801 - 0853 : startup, NATIVE_CODE:startup
+0a00 - 0bf5 : main, NATIVE_CODE:code
+0bf5 - 0bfc : DoneTrampoline, NATIVE_CODE:code
+0bfc - 0bfd : spentry, DATA:data
+0bfd - 0bfe : nextIRQ, DATA:bss
+0bfe - 0bff : rirq_count, DATA:bss
+0c00 - 0c17 : NMITrampoline, NATIVE_CODE:code
+0c17 - 0c2e : IRQTrampoline, NATIVE_CODE:code
+0c2e - 0cc8 : fill_bitmap, NATIVE_CODE:code
+0cc8 - 0d96 : fill_screen_pages, NATIVE_CODE:code
+0d96 - 0e5b : init_sprites, NATIVE_CODE:code
+0e5b - 0e6b : copy_sprite, NATIVE_CODE:code
+0e6b - 0e83 : vic_setmode, NATIVE_CODE:code
+0e83 - 0eb1 : rirq_init_tables, NATIVE_CODE:code
+0eb1 - 0ed2 : rirq_init_io, NATIVE_CODE:code
+0ed2 - 0ee4 : rirq_start, NATIVE_CODE:code
+0ee4 - 0ef2 : draw_baked_marker, NATIVE_CODE:code
+0ef2 - 0efa : stripe_colors, DATA:data
+0efa - 0eff : rasterIRQRows, DATA:bss
+0f00 - 0f5c : rirq_isr_ram_io, NATIVE_CODE:code
+0f5c - 0fec : rirq_build, NATIVE_CODE:code
+0fec - 0fff : divmod@proxy, NATIVE_CODE:code
+1000 - 103d : d011_d012sync_d018_stripe_kernel, NATIVE_CODE:code
+103d - 10b5 : rirq_sort, NATIVE_CODE:code
+10b5 - 1125 : stash_color_rect_to_reu, NATIVE_CODE:code
+1125 - 117a : set_sprite_phase, NATIVE_CODE:code
+117a - 11b7 : set_golfer_layout, NATIVE_CODE:code
+11b7 - 1239 : apply_sprite_animation, NATIVE_CODE:code
+1239 - 12a1 : set_golfer_layout_anim, NATIVE_CODE:code
+12a1 - 12cf : set_golfer_colors, NATIVE_CODE:code
+12cf - 1353 : fetch_color_rect_from_reu, NATIVE_CODE:code
+1353 - 13b9 : draw_color_marker, NATIVE_CODE:code
+13b9 - 143e : divmod, NATIVE_CODE:code
+143e - 147d : sprite_golfer_placeholder, DATA:data
+147d - 14bc : sprite_ball_placeholder, DATA:data
+14bc - 14fb : sprite_flag_placeholder, DATA:data
+14fb - 1500 : rasterIRQIndex, DATA:bss
+1500 - 1508 : baked_pattern, DATA:data
+1508 - 150d : rasterIRQNext, DATA:bss
+1508 - 1508 : BSSStart, START:bss
+150d - 1511 : rasterIRQLow, DATA:bss
+1511 - 1515 : rasterIRQHigh, DATA:bss
+1515 - 1535 : top_irq, DATA:bss
+1535 - 1555 : kernel_irq, DATA:bss
+1555 - 1575 : bottom_irq, DATA:bss
+1575 - 1595 : final_irq, DATA:bss
+1595 - 1595 : BSSEnd, END:bss
+4000 - 4000 : StackEnd, END:stack
+
+objects by size
+0a00 (01f5) : main, NATIVE_CODE:code
+0cc8 (00ce) : fill_screen_pages, NATIVE_CODE:code
+0d96 (00c5) : init_sprites, NATIVE_CODE:code
+0c2e (009a) : fill_bitmap, NATIVE_CODE:code
+0f5c (0090) : rirq_build, NATIVE_CODE:code
+13b9 (0085) : divmod, NATIVE_CODE:code
+12cf (0084) : fetch_color_rect_from_reu, NATIVE_CODE:code
+11b7 (0082) : apply_sprite_animation, NATIVE_CODE:code
+103d (0078) : rirq_sort, NATIVE_CODE:code
+10b5 (0070) : stash_color_rect_to_reu, NATIVE_CODE:code
+1239 (0068) : set_golfer_layout_anim, NATIVE_CODE:code
+1353 (0066) : draw_color_marker, NATIVE_CODE:code
+0f00 (005c) : rirq_isr_ram_io, NATIVE_CODE:code
+1125 (0055) : set_sprite_phase, NATIVE_CODE:code
+0801 (0052) : startup, NATIVE_CODE:startup
+143e (003f) : sprite_golfer_placeholder, DATA:data
+147d (003f) : sprite_ball_placeholder, DATA:data
+14bc (003f) : sprite_flag_placeholder, DATA:data
+1000 (003d) : d011_d012sync_d018_stripe_kernel, NATIVE_CODE:code
+117a (003d) : set_golfer_layout, NATIVE_CODE:code
+0e83 (002e) : rirq_init_tables, NATIVE_CODE:code
+12a1 (002e) : set_golfer_colors, NATIVE_CODE:code
+0eb1 (0021) : rirq_init_io, NATIVE_CODE:code
+1515 (0020) : top_irq, DATA:bss
+1535 (0020) : kernel_irq, DATA:bss
+1555 (0020) : bottom_irq, DATA:bss
+1575 (0020) : final_irq, DATA:bss
+0e6b (0018) : vic_setmode, NATIVE_CODE:code
+0c00 (0017) : NMITrampoline, NATIVE_CODE:code
+0c17 (0017) : IRQTrampoline, NATIVE_CODE:code
+0fec (0013) : divmod@proxy, NATIVE_CODE:code
+0ed2 (0012) : rirq_start, NATIVE_CODE:code
+0e5b (0010) : copy_sprite, NATIVE_CODE:code
+0ee4 (000e) : draw_baked_marker, NATIVE_CODE:code
+0ef2 (0008) : stripe_colors, DATA:data
+1500 (0008) : baked_pattern, DATA:data
+0bf5 (0007) : DoneTrampoline, NATIVE_CODE:code
+0efa (0005) : rasterIRQRows, DATA:bss
+14fb (0005) : rasterIRQIndex, DATA:bss
+1508 (0005) : rasterIRQNext, DATA:bss
+150d (0004) : rasterIRQLow, DATA:bss
+1511 (0004) : rasterIRQHigh, DATA:bss
+0bfc (0001) : spentry, DATA:data
+0bfd (0001) : nextIRQ, DATA:bss
+0bfe (0001) : rirq_count, DATA:bss
+00f7 (0000) : ZeroStart, START:zeropage
+00f7 (0000) : ZeroEnd, END:zeropage
+1508 (0000) : BSSStart, START:bss
+1595 (0000) : BSSEnd, END:bss
+4000 (0000) : StackEnd, END:stack

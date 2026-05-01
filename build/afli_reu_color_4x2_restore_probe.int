@@ -1,0 +1,1086 @@
+--------------------------------------------------------------------
+main: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:723
+$00 R0(P), $06 R1(I), $07 R2(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 253)		STOREA1		<-	V(-1 '')+53297 , CC:0	{V}
+0001 ( 258)		STOREA1		<-	V(-1 '')+56333 , CC:127	{V}
+0002 ( 259)		STOREA1		<-	V(-1 '')+56589 , CC:127	{V}
+0003 (  71)		CONST	R0(P)[0..0]	<-	CP0(-1:0 'NMITrampoline')	{S}
+0004 (  71)		STOREA2		<-	V(-1 '')+65530 , R0(PF)+0 {V(-1 'NMITrampoline')} [0..0]	{}
+0005 (  72)		CONST	R0(P)[0..0]	<-	CP0(-1:0 'IRQTrampoline')	{S}
+0006 (  72)		STOREA2		<-	V(-1 '')+65534 , R0(PF)+0 {V(-1 'IRQTrampoline')} [0..0]	{}
+0007 ( 732)		CALLN		<-	V(1 'fill_bitmap')+0 	{}
+0008 ( 733)		CALLN		<-	V(2 'fill_screen_pages')+0 	{}
+0009 ( 734)		CALLN		<-	V(3 'init_sprites')+0 	{}
+000a ( 736)		CALLN		<-	V(5 'vic_setmode')+0 	{}
+000b ( 737)		STOREA1		<-	V(-1 '')+53280 , CC:0	{V}
+000c ( 738)		STOREA1		<-	V(-1 '')+53281 , CC:0	{V}
+000d ( 739)		STOREA1		<-	V(-1 '')+53272 , CC:8	{V}
+000e ( 740)		STOREA1		<-	V(-1 '')+53265 , CC:59	{V}
+000f (  80)		STOREA1		<-	V(-1 '')+1 , CC:53	{VM}
+0010 ( 603)		CALLN		<-	V(8 'rirq_init_io')+0 	{}
+0011 ( 745)		STOREC1		<-	V(2 '')+0 , CC:2	{}
+0012 ( 745)		CONST	R0(P)[0..0]	<-	CG32(54:0 'top_irq' A)	{S}
+0013 ( 745)		STOREC2		<-	V(0 '')+0 , R0(PF)+0 {V(54 'top_irq' A)} [0..0]	{}
+0014 ( 745)		CALLN		<-	V(9 'rirq_build')+0 	{}
+0015 ( 750)		STOREC1		<-	V(2 '')+0 , CC:1	{}
+0016 ( 409)		STOREG1		<-	V(16 'rasterIRQRows' A)+0 , CC:48	{}
+0017 ( 452)		STOREG1		<-	V(54 'top_irq' A)+2 , CC:0	{}
+0018 ( 452)		STOREG1		<-	V(54 'top_irq' A)+4 , CC:0	{}
+0019 ( 449)		STOREG1		<-	V(54 'top_irq' A)+11 , CC:32	{}
+001a ( 450)		STOREG1		<-	V(54 'top_irq' A)+12 , CC:208	{}
+001b ( 449)		STOREG1		<-	V(54 'top_irq' A)+14 , CC:33	{}
+001c ( 450)		STOREG1		<-	V(54 'top_irq' A)+15 , CC:208	{}
+001d ( 449)		CONST	R0(P)[1..1]	<-	CG32(54:1 'top_irq' A)	{S}
+001e ( 406)		CAST	R0(I)	<-	R0(PF)+0 {V(54 'top_irq' A)} [1..1]	{S}
+001f ( 406)		BINOP9	R1(I)[0..255]	<-	R0(I), CI:255	{S}
+0020 ( 406)		STOREG1		<-	V(21 'rasterIRQLow' A)+0 , R1(CF)[0..255]	{}
+0021 ( 407)		BINOP17	R0(I)[0..255]	<-	R0(IF), CI:8	{S}
+0022 ( 407)		STOREG1		<-	V(22 'rasterIRQHigh' A)+0 , R0(CF)[0..255]	{}
+0023 ( 750)		CONST	R0(P)[0..0]	<-	CG32(57:0 'kernel_irq' A)	{S}
+0024 ( 750)		STOREC2		<-	V(0 '')+0 , R0(PF)+0 {V(57 'kernel_irq' A)} [0..0]	{}
+0025 ( 750)		CALLN		<-	V(9 'rirq_build')+0 	{}
+0026 ( 754)		STOREC1		<-	V(2 '')+0 , CC:3	{}
+0027 ( 409)		STOREG1		<-	V(16 'rasterIRQRows' A)+1 , CC:58	{}
+0028 ( 458)		STOREG1		<-	V(57 'kernel_irq' A)+10 , CC:32	{}
+0029 ( 751)		CONST	R0(P)[0..0]	<-	CP0(-1:0 'd011_d012sync_d018_stripe_kernel')	{S}
+002a ( 459)		CAST	R0(I)	<-	R0(PF)+0 {V(-1 'd011_d012sync_d018_stripe_kernel')} [0..0]	{S}
+002b ( 459)		BINOP9	R1(I)[0..255]	<-	R0(I), CI:255	{S}
+002c ( 459)		STOREG1		<-	V(57 'kernel_irq' A)+11 , R1(CF)[0..255]	{}
+002d ( 460)		BINOP17	R0(I)[0..255]	<-	R0(IF), CI:8	{S}
+002e ( 460)		STOREG1		<-	V(57 'kernel_irq' A)+12 , R0(CF)[0..255]	{}
+002f ( 458)		CONST	R0(P)[1..1]	<-	CG32(57:1 'kernel_irq' A)	{S}
+0030 ( 406)		CAST	R0(I)	<-	R0(PF)+0 {V(57 'kernel_irq' A)} [1..1]	{S}
+0031 ( 406)		BINOP9	R1(I)[0..255]	<-	R0(I), CI:255	{S}
+0032 ( 406)		STOREG1		<-	V(21 'rasterIRQLow' A)+1 , R1(CF)[0..255]	{}
+0033 ( 407)		BINOP17	R0(I)[0..255]	<-	R0(IF), CI:8	{S}
+0034 ( 407)		STOREG1		<-	V(22 'rasterIRQHigh' A)+1 , R0(CF)[0..255]	{}
+0035 ( 754)		CONST	R0(P)[0..0]	<-	CG32(58:0 'bottom_irq' A)	{S}
+0036 ( 754)		STOREC2		<-	V(0 '')+0 , R0(PF)+0 {V(58 'bottom_irq' A)} [0..0]	{}
+0037 ( 754)		CALLN		<-	V(9 'rirq_build')+0 	{}
+0038 ( 760)		STOREC1		<-	V(2 '')+0 , CC:0	{}
+0039 ( 409)		STOREG1		<-	V(16 'rasterIRQRows' A)+2 , CC:150	{}
+003a ( 452)		STOREG1		<-	V(58 'bottom_irq' A)+2 , CC:8	{}
+003b ( 452)		STOREG1		<-	V(58 'bottom_irq' A)+4 , CC:59	{}
+003c ( 449)		STOREG1		<-	V(58 'bottom_irq' A)+11 , CC:24	{}
+003d ( 450)		STOREG1		<-	V(58 'bottom_irq' A)+12 , CC:208	{}
+003e ( 449)		STOREG1		<-	V(58 'bottom_irq' A)+14 , CC:17	{}
+003f ( 450)		STOREG1		<-	V(58 'bottom_irq' A)+15 , CC:208	{}
+0040 ( 452)		STOREG1		<-	V(58 'bottom_irq' A)+17 , CC:6	{}
+0041 ( 449)		STOREG1		<-	V(58 'bottom_irq' A)+19 , CC:32	{}
+0042 ( 450)		STOREG1		<-	V(58 'bottom_irq' A)+20 , CC:208	{}
+0043 ( 449)		CONST	R0(P)[1..1]	<-	CG32(58:1 'bottom_irq' A)	{S}
+0044 ( 406)		CAST	R0(I)	<-	R0(PF)+0 {V(58 'bottom_irq' A)} [1..1]	{S}
+0045 ( 406)		BINOP9	R1(I)[0..255]	<-	R0(I), CI:255	{S}
+0046 ( 406)		STOREG1		<-	V(21 'rasterIRQLow' A)+2 , R1(CF)[0..255]	{}
+0047 ( 407)		BINOP17	R0(I)[0..255]	<-	R0(IF), CI:8	{S}
+0048 ( 407)		STOREG1		<-	V(22 'rasterIRQHigh' A)+2 , R0(CF)[0..255]	{}
+0049 ( 760)		CONST	R0(P)[0..0]	<-	CG32(59:0 'final_irq' A)	{S}
+004a ( 760)		STOREC2		<-	V(0 '')+0 , R0(PF)+0 {V(59 'final_irq' A)} [0..0]	{}
+004b ( 760)		CALLN		<-	V(9 'rirq_build')+0 	{}
+004c ( 767)		STOREC1		<-	V(0 '')+0 , CC:1	{}
+004d ( 409)		STOREG1		<-	V(16 'rasterIRQRows' A)+3 , CC:250	{}
+004e ( 406)		CONST	R0(P)[1..1]	<-	CG32(59:1 'final_irq' A)	{S}
+004f ( 406)		CAST	R0(I)	<-	R0(PF)+0 {V(59 'final_irq' A)} [1..1]	{S}
+0050 ( 406)		BINOP9	R1(I)[0..255]	<-	R0(I), CI:255	{S}
+0051 ( 406)		STOREG1		<-	V(21 'rasterIRQLow' A)+3 , R1(CF)[0..255]	{}
+0052 ( 407)		BINOP17	R0(I)[0..255]	<-	R0(IF), CI:8	{S}
+0053 ( 407)		STOREG1		<-	V(22 'rasterIRQHigh' A)+3 , R0(CF)[0..255]	{}
+0054 ( 763)		CALLN		<-	V(10 'rirq_sort')+0 	{}
+0055 ( 764)		CALLN		<-	V(11 'rirq_start')+0 	{}
+0056 (  41)		STOREA2		<-	V(-1 '')+57090 , CI:27328	{V}
+0057 (  42)		STOREA2		<-	V(-1 '')+57092 , CI:131072	{V}
+0058 (  43)		STOREA1		<-	V(-1 '')+57094 , CC:2	{V}
+0059 (  44)		STOREA2		<-	V(-1 '')+57095 , CI:8	{V}
+005a (  45)		STOREA1		<-	V(-1 '')+57098 , CC:0	{V}
+005b (  46)		STOREA1		<-	V(-1 '')+57089 , CC:144	{V}
+005c ( 766)		CALLN		<-	V(12 'stash_color_rect_to_reu')+0 	{}
+005d ( 767)		CALLN		<-	V(13 'set_sprite_phase')+0 	{}
+005e ( 768)		STOREC1		<-	V(1 '')+0 , CC:1	{}
+005f ( 768)		STOREC2		<-	V(2 '')+0 , CI:0	{}
+0060 ( 768)		CALLN		<-	V(15 'apply_sprite_animation')+0 	{}
+0061 ( 725)		CONST	R1(I)[0..0]	<-	CI:0	{}
+0062 ( 726)		CONST	R2(C)[1..1]	<-	CI:1	{}
+0063 ( 770)		JUMP		<-		{}
+		==> 1
+L1: <= D-1: (3) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 672)		JUMP		<-		{}
+		==> 3
+L3: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 672)		LOADA1	R0(C)[0..255]	<-	V(-1 '')+53265 	{V}
+0001 ( 672)		CONV37	R0(I)[0..255]	<-	R0(CF)[0..255]	{}
+0002 ( 672)		BINOP9	R0(I)[0..128]	<-	R0(IF)[0..255], CI:128	{}
+0003 ( 672)		RELOP19	R0(B)[0..1]	<-	R0(IF)[0..128], CI:0	{}
+0004 ( 672)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 3
+		==> 4
+L4: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 676)		LOADA1	R0(C)[0..255]	<-	V(-1 '')+53265 	{V}
+0001 ( 676)		CONV37	R0(I)[0..255]	<-	R0(CF)[0..255]	{}
+0002 ( 676)		BINOP9	R0(I)[0..128]	<-	R0(IF)[0..255], CI:128	{}
+0003 ( 676)		RELOP20	R0(B)[0..1]	<-	R0(IF)[0..128], CI:0	{}
+0004 ( 676)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 4
+		==> 2
+L2: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 774)		STOREC1		<-	V(1 '')+0 , R2(C)[0..3]	{}
+0001 ( 773)		BINOP1	R1(I)[1..96]	<-	R1(IF)[0..95], CI:1	{}
+0002 ( 774)		STOREC2		<-	V(2 '')+0 , R1(I)[1..96]	{}
+0003 ( 774)		CALLN		<-	V(15 'apply_sprite_animation')+0 	{}
+0004 ( 776)		BINOP9	R0(I)[0..32]	<-	R1(I)[1..96], CI:32	{}
+0005 ( 776)		RELOP20	R0(B)[0..1]	<-	R0(IF)[0..32], CI:0	{}
+0006 ( 776)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 5
+		==> 6
+L5: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 778)		CALLN		<-	V(18 'draw_baked_marker')+0 	{E}
+0001 ( 779)		CALLN		<-	V(19 'fetch_color_rect_from_reu')+0 	{}
+0002 ( 787)		JUMP		<-		{}
+		==> 8
+L8: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 787)		RELOP25	R0(B)[0..1]	<-	R1(I)[1..96], CI:96	{}
+0001 ( 787)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 7
+		==> 1
+L7: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 790)		CONV37	R0(I)[0..3]	<-	R2(CF)[0..3]	{}
+0001 ( 790)		BINOP1	R0(I)[1..4]	<-	R0(IF)[0..3], CI:1	{}
+0002 ( 790)		BINOP9	R0(I)[0..3]	<-	R0(IF)[1..4], CI:3	{}
+0003 ( 791)		STOREC1		<-	V(0 '')+0 , R0(C)[0..3]	{}
+0004 ( 791)		CALLN		<-	V(13 'set_sprite_phase')+0 	{}
+0005 ( 792)		STOREC1		<-	V(1 '')+0 , R0(C)[0..3]	{}
+0006 ( 792)		STOREC2		<-	V(2 '')+0 , CI:0	{}
+0007 ( 792)		CALLN		<-	V(15 'apply_sprite_animation')+0 	{}
+0008 (  52)		STOREA2		<-	V(-1 '')+57090 , CI:27328	{V}
+0009 (  53)		STOREA2		<-	V(-1 '')+57092 , CI:131072	{V}
+000a (  54)		STOREA1		<-	V(-1 '')+57094 , CC:2	{V}
+000b (  55)		STOREA2		<-	V(-1 '')+57095 , CI:8	{V}
+000c (  56)		STOREA1		<-	V(-1 '')+57098 , CC:0	{V}
+000d (  57)		STOREA1		<-	V(-1 '')+57089 , CC:145	{V}
+000e ( 794)		CALLN		<-	V(19 'fetch_color_rect_from_reu')+0 	{}
+000f ( 790)		MOVE	R2(C)[0..3]	<-	R0(CF)[0..3]	{}
+0010 ( 789)		CONST	R1(I)[0..0]	<-	CI:0	{}
+0011 ( 787)		JUMP		<-		{}
+		==> 1
+L6: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/reu.c
+0000 (  52)		STOREA2		<-	V(-1 '')+57090 , CI:27328	{V}
+0001 (  53)		STOREA2		<-	V(-1 '')+57092 , CI:131072	{V}
+0002 (  54)		STOREA1		<-	V(-1 '')+57094 , CC:2	{V}
+0003 (  55)		STOREA2		<-	V(-1 '')+57095 , CI:8	{V}
+0004 (  56)		STOREA1		<-	V(-1 '')+57098 , CC:0	{V}
+0005 (  57)		STOREA1		<-	V(-1 '')+57089 , CC:145	{V}
+0006 ( 784)		CALLN		<-	V(20 'draw_color_marker')+0 	{}
+0007 ( 787)		JUMP		<-		{}
+		==> 8
+--------------------------------------------------------------------
+fill_bitmap: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:376
+$00 R0(I), $00 R1(I), $00 R2(I), $00 R3(I), $00 R4(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 382)		CONST	R0(I)[0..0]	<-	CI:0	{}
+0001 ( 384)		JUMP		<-		{}
+		==> 1
+L1: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 384)		BINOP6	R1(I)[0..39]	<-	R0(I)[0..999], CI:40	{}
+0001 ( 394)		RELOP28	R2(B)[0..1]	<-	R1(C)[0..39], CC:6	{}
+0002 ( 394)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 4
+		==> 5
+L4: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 395)		CONST	R1(C)[128..128]	<-	CI:128	{}
+0001 ( 409)		JUMP		<-		{}
+		==> 20
+L20: <= D-1: (9)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 410)		BINOP16	R2(I)[0..7992]	<-	R0(I)[0..999], CI:3	{I}
+0001 ( 410)		LEAA	R2(P)[24576..32568]	<-	V(-1 '')+24576 , R2(IF)[0..7992]	{I}
+0002 ( 409)		CONST	R4(C)[0..0]	<-	CI:0	{}
+0003 ( 410)		JUMP		<-		{}
+		==> 19
+L19: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 410)		CONV37	R3(I)[0..7]	<-	R4(C)[0..7]	{}
+0001 ( 410)		LEAI	R3(P)+0 {V(-1 'ABS')} [24576..32575]	<-	R2(P)+0 {V(-1 'ABS')} [24576..32568], R3(IF)[0..7]	{}
+0002 ( 410)		STOREI1		<-	R3(PF)+0 {V(-1 'ABS')} [24576..32575], R1(C)[0..240]	{}
+0003 ( 409)		BINOP1	R4(C)[1..8]	<-	R4(CF)[0..7], CI:1	{}
+0004 ( 409)		RELOP28	R3(B)[0..1]	<-	R4(C)[1..8], CC:8	{}
+0005 ( 409)		BRANCH		<-	R3(BF)[0..1]	{}
+		==> 19
+		==> 2
+L2: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 382)		BINOP1	R0(I)[1..1000]	<-	R0(IF)[0..999], CI:1	{}
+0001 ( 382)		RELOP28	R1(B)[0..1]	<-	R0(I)[1..1000], CI:1000	{}
+0002 ( 382)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 1
+		==> 3
+L3: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 412)		RET		<-		{}
+L5: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 396)		RELOP19	R2(B)[0..1]	<-	R1(C)[6..39], CC:8	{}
+0001 ( 396)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 6
+		==> 10
+L6: <= D-1: (4)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 397)		CONST	R1(C)[240..240]	<-	CI:240	{}
+0001 ( 409)		JUMP		<-		{}
+		==> 20
+L10: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 396)		RELOP19	R2(B)[0..1]	<-	R1(C)[6..39], CC:12	{}
+0001 ( 396)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 6
+		==> 9
+L9: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 396)		RELOP19	R2(B)[0..1]	<-	R1(C)[6..39], CC:16	{}
+0001 ( 396)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 6
+		==> 8
+L8: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 396)		RELOP19	R2(B)[0..1]	<-	R1(C)[6..39], CC:20	{}
+0001 ( 396)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 6
+		==> 7
+L7: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 398)		RELOP28	R2(B)[0..1]	<-	R1(C)[6..39], CC:12	{}
+0001 ( 398)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 11
+		==> 12
+L11: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 399)		CONST	R1(C)[0..0]	<-	CI:0	{}
+0001 ( 409)		JUMP		<-		{}
+		==> 20
+L12: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 400)		RELOP28	R2(B)[0..1]	<-	R1(C)[12..39], CC:20	{}
+0001 ( 400)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 13
+		==> 14
+L13: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 401)		CONST	R1(C)[170..170]	<-	CI:170	{}
+0001 ( 409)		JUMP		<-		{}
+		==> 20
+L14: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 402)		RELOP28	R2(B)[0..1]	<-	R1(C)[20..39], CC:28	{}
+0001 ( 402)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 15
+		==> 16
+L15: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 403)		CONST	R1(C)[85..85]	<-	CI:85	{}
+0001 ( 409)		JUMP		<-		{}
+		==> 20
+L16: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 405)		BINOP9	R2(I)[0..1]	<-	R1(I)[28..39], CI:1	{}
+0001 ( 404)		RELOP28	R1(B)[0..1]	<-	R1(CF)[28..39], CC:36	{}
+0002 ( 404)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 17
+		==> 18
+L17: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 405)		BRANCH		<-	R2(IF)[0..1]	{}
+		==> 21
+		==> 22
+L21: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 405)		CONST	R1(I)[204..204]	<-	CI:204	{}
+0001 ( 405)		JUMP		<-		{}
+		==> 20
+L22: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 405)		CONST	R1(I)[51..51]	<-	CI:51	{}
+0001 ( 405)		JUMP		<-		{}
+		==> 20
+L18: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 407)		BRANCH		<-	R2(IF)[0..1]	{}
+		==> 23
+		==> 24
+L23: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 407)		CONST	R1(I)[240..240]	<-	CI:240	{}
+0001 ( 407)		JUMP		<-		{}
+		==> 20
+L24: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 407)		CONST	R1(I)[15..15]	<-	CI:15	{}
+0001 ( 407)		JUMP		<-		{}
+		==> 20
+--------------------------------------------------------------------
+fill_screen_pages: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:414
+$00 R0(I), $01 R1(I), $03 R2(I), $05 R3(I), $00 R4(I), $00 R5(I), $00 R6(I), $00 R7(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 421)		CONST	R0(I)[0..0]	<-	CI:0	{}
+0001 ( 421)		JUMP		<-		{}
+		==> 1
+L1: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 421)		BINOP16	R1(I)[0..7168]	<-	R0(I)[0..7], CI:10	{}
+0001 ( 421)		LEAA	R1(P)[16384..23552]	<-	V(-1 '')+16384 , R1(IF)[0..7168]	{}
+0002 ( 423)		CONST	R2(I)[0..0]	<-	CI:0	{}
+0003 ( 425)		JUMP		<-		{}
+		==> 3
+L3: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 425)		BINOP6	R3(I)[0..39]	<-	R2(I)[0..999], CI:40	{}
+0001 ( 430)		RELOP28	R4(B)[0..1]	<-	R3(C)[0..39], CC:6	{}
+0002 ( 430)		BRANCH		<-	R4(BF)[0..1]	{}
+		==> 5
+		==> 6
+L5: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 433)		BINOP1	R3(I)[0..12]	<-	R0(I)[0..7], R3(IF)[0..5]	{}
+0001 ( 430)		JUMP		<-		{}
+		==> 12
+L12: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 438)		BINOP9	R3(I)[0..7]	<-	R3(IF)[0..51], CI:7	{}
+0001 ( 438)		LEAG	R3(P)[0..7]	<-	V(7 'stripe_colors')+0 , R3(IF)[0..7]	{}
+0002 ( 438)		LOADI1	R7(C)[1..14]	<-	R3(PF)+0 {V(7 'stripe_colors')} [0..7]	{}
+0003 ( 437)		CONST	R5(C)[0..0]	<-	CI:0	{}
+0004 ( 435)		JUMP		<-		{}
+		==> 7
+L7: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 441)		CONV37	R3(I)[1..14]	<-	R7(CF)[1..14]	{}
+0001 ( 441)		BINOP16	R3(I)[16..224]	<-	R3(IF)[1..14], CI:4	{}
+0002 ( 441)		CONV37	R4(I)[0..14]	<-	R5(CF)[0..14]	{}
+0003 ( 441)		BINOP8	R3(I)[0..255]	<-	R4(IF)[0..14], R3(IF)[16..224]	{}
+0004 ( 441)		LEAI	R4(P)+0 {V(-1 'ABS')} [16384..24551]	<-	R1(P)+0 {V(-1 'ABS')} [16384..23552], R2(I)[0..999]	{}
+0005 ( 441)		STOREI1		<-	R4(PF)+0 {V(-1 'ABS')} [16384..24551], R3(CF)[0..255]	{}
+0006 ( 423)		BINOP1	R2(I)[1..1000]	<-	R2(IF)[0..999], CI:1	{}
+0007 ( 423)		RELOP28	R3(B)[0..1]	<-	R2(I)[1..1000], CI:1000	{}
+0008 ( 423)		BRANCH		<-	R3(BF)[0..1]	{}
+		==> 3
+		==> 4
+L4: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 444)		STOREI1		<-	R1(P)+1016 {V(-1 'ABS')} [16384..23552], CC:253	{}
+0001 ( 445)		STOREI1		<-	R1(P)+1017 {V(-1 'ABS')} [16384..23552], CC:253	{}
+0002 ( 446)		STOREI1		<-	R1(P)+1018 {V(-1 'ABS')} [16384..23552], CC:253	{}
+0003 ( 447)		STOREI1		<-	R1(P)+1019 {V(-1 'ABS')} [16384..23552], CC:253	{}
+0004 ( 448)		STOREI1		<-	R1(P)+1020 {V(-1 'ABS')} [16384..23552], CC:253	{}
+0005 ( 449)		STOREI1		<-	R1(P)+1021 {V(-1 'ABS')} [16384..23552], CC:253	{}
+0006 ( 450)		STOREI1		<-	R1(P)+1022 {V(-1 'ABS')} [16384..23552], CC:254	{}
+0007 ( 451)		STOREI1		<-	R1(PF)+1023 {V(-1 'ABS')} [16384..23552], CC:255	{}
+0008 ( 421)		BINOP1	R0(I)[1..8]	<-	R0(IF)[0..7], CI:1	{}
+0009 ( 419)		RELOP20	R1(B)[0..1]	<-	R0(I)[1..8], CI:8	{}
+000a ( 419)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 1
+		==> 2
+L2: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 453)		RET		<-		{}
+L6: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 426)		BINOP4	R4(I)[0..24]	<-	R2(I)[0..999], CI:40	{}
+0001 ( 427)		BINOP1	R4(I)[0..31]	<-	R4(IF)[0..24], R0(I)[0..7]	{}
+0002 ( 435)		RELOP19	R5(B)[0..1]	<-	R3(C)[6..39], CC:8	{}
+0003 ( 435)		BRANCH		<-	R5(BF)[0..1]	{}
+		==> 8
+		==> 11
+L8: <= D-1: (4)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 438)		BINOP1	R3(I)[8..51]	<-	R4(IF)[0..31], R3(IF)[8..20]	{}
+0001 ( 435)		JUMP		<-		{}
+		==> 12
+L11: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 435)		RELOP19	R5(B)[0..1]	<-	R3(C)[6..39], CC:12	{}
+0001 ( 435)		BRANCH		<-	R5(BF)[0..1]	{}
+		==> 8
+		==> 10
+L10: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 435)		RELOP19	R5(B)[0..1]	<-	R3(C)[6..39], CC:16	{}
+0001 ( 435)		BRANCH		<-	R5(BF)[0..1]	{}
+		==> 8
+		==> 9
+L9: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 427)		BINOP9	R5(I)[0..7]	<-	R4(I)[0..31], CI:7	{}
+0001 ( 427)		LEAG	R5(P)[0..7]	<-	V(7 'stripe_colors')+0 , R5(IF)[0..7]	{}
+0002 ( 427)		LOADI1	R7(C)[1..14]	<-	R5(PF)+0 {V(7 'stripe_colors')} [0..7]	{}
+0003 ( 428)		BINOP1	R5(I)[4..35]	<-	R4(I)[0..31], CI:4	{}
+0004 ( 428)		BINOP17	R6(I)[0..4]	<-	R3(I)[6..39], CI:3	{}
+0005 ( 428)		BINOP1	R5(I)[4..39]	<-	R6(IF)[0..4], R5(IF)[4..35]	{}
+0006 ( 428)		BINOP9	R5(I)[0..7]	<-	R5(IF)[4..39], CI:7	{}
+0007 ( 428)		LEAG	R5(P)[0..7]	<-	V(7 'stripe_colors')+0 , R5(IF)[0..7]	{}
+0008 ( 428)		LOADI1	R5(C)[1..14]	<-	R5(PF)+0 {V(7 'stripe_colors')} [0..7]	{}
+0009 ( 435)		RELOP19	R6(B)[0..1]	<-	R3(C)[6..39], CC:20	{}
+000a ( 435)		BRANCH		<-	R6(BF)[0..1]	{}
+		==> 8
+		==> 7
+--------------------------------------------------------------------
+init_sprites: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:455
+$00 R0(P), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 457)		CONST	R0(P)[32576..32576]	<-	CA0(-1:32576 '')	{S}
+0001 ( 457)		STOREC2		<-	V(0 '')+0 , R0(PF)+0 {V(-1 'ABS')} [32576..32576]	{}
+0002 ( 457)		CONST	R0(P)[0..0]	<-	CG63(10:0 'sprite_golfer_placeholder')	{S}
+0003 ( 457)		STOREC2		<-	V(2 '')+0 , R0(PF)+0 {V(10 'sprite_golfer_placeholder')} [0..0]	{}
+0004 ( 457)		CALLN		<-	V(4 'copy_sprite')+0 	{}
+0005 ( 458)		CONST	R0(P)[32640..32640]	<-	CA0(-1:32640 '')	{S}
+0006 ( 458)		STOREC2		<-	V(0 '')+0 , R0(PF)+0 {V(-1 'ABS')} [32640..32640]	{}
+0007 ( 458)		CONST	R0(P)[0..0]	<-	CG63(11:0 'sprite_ball_placeholder')	{S}
+0008 ( 458)		STOREC2		<-	V(2 '')+0 , R0(PF)+0 {V(11 'sprite_ball_placeholder')} [0..0]	{}
+0009 ( 458)		CALLN		<-	V(4 'copy_sprite')+0 	{}
+000a ( 459)		CONST	R0(P)[32704..32704]	<-	CA0(-1:32704 '')	{S}
+000b ( 459)		STOREC2		<-	V(0 '')+0 , R0(PF)+0 {V(-1 'ABS')} [32704..32704]	{}
+000c ( 459)		CONST	R0(P)[0..0]	<-	CG63(12:0 'sprite_flag_placeholder')	{S}
+000d ( 459)		STOREC2		<-	V(2 '')+0 , R0(PF)+0 {V(12 'sprite_flag_placeholder')} [0..0]	{}
+000e ( 459)		CALLN		<-	V(4 'copy_sprite')+0 	{}
+000f ( 494)		STOREA1		<-	V(-1 '')+53264 , CC:128	{}
+0010 ( 461)		STOREA1		<-	V(-1 '')+53269 , CC:0	{V}
+0011 ( 463)		STOREA1		<-	V(-1 '')+53276 , CC:0	{V}
+0012 ( 464)		STOREA1		<-	V(-1 '')+53277 , CC:0	{V}
+0013 ( 465)		STOREA1		<-	V(-1 '')+53271 , CC:0	{V}
+0014 ( 466)		STOREA1		<-	V(-1 '')+53275 , CC:0	{V}
+0015 ( 468)		STOREA1		<-	V(-1 '')+53287 , CC:1	{V}
+0016 ( 469)		STOREA1		<-	V(-1 '')+53288 , CC:7	{V}
+0017 ( 470)		STOREA1		<-	V(-1 '')+53289 , CC:13	{V}
+0018 ( 471)		STOREA1		<-	V(-1 '')+53290 , CC:3	{V}
+0019 ( 472)		STOREA1		<-	V(-1 '')+53291 , CC:14	{V}
+001a ( 473)		STOREA1		<-	V(-1 '')+53292 , CC:10	{V}
+001b ( 474)		STOREA1		<-	V(-1 '')+53293 , CC:1	{V}
+001c ( 475)		STOREA1		<-	V(-1 '')+53294 , CC:2	{V}
+001d ( 477)		STOREA1		<-	V(-1 '')+53248 , CC:88	{V}
+001e ( 478)		STOREA1		<-	V(-1 '')+53249 , CC:126	{V}
+001f ( 479)		STOREA1		<-	V(-1 '')+53250 , CC:112	{V}
+0020 ( 480)		STOREA1		<-	V(-1 '')+53251 , CC:126	{V}
+0021 ( 481)		STOREA1		<-	V(-1 '')+53252 , CC:88	{V}
+0022 ( 482)		STOREA1		<-	V(-1 '')+53253 , CC:147	{V}
+0023 ( 483)		STOREA1		<-	V(-1 '')+53254 , CC:112	{V}
+0024 ( 484)		STOREA1		<-	V(-1 '')+53255 , CC:147	{V}
+0025 ( 485)		STOREA1		<-	V(-1 '')+53256 , CC:88	{V}
+0026 ( 486)		STOREA1		<-	V(-1 '')+53257 , CC:168	{V}
+0027 ( 487)		STOREA1		<-	V(-1 '')+53258 , CC:112	{V}
+0028 ( 488)		STOREA1		<-	V(-1 '')+53259 , CC:168	{V}
+0029 ( 490)		STOREA1		<-	V(-1 '')+53260 , CC:172	{V}
+002a ( 491)		STOREA1		<-	V(-1 '')+53261 , CC:116	{V}
+002b ( 492)		STOREA1		<-	V(-1 '')+53262 , CC:8	{V}
+002c ( 493)		STOREA1		<-	V(-1 '')+53263 , CC:98	{V}
+002d ( 496)		STOREA1		<-	V(-1 '')+53269 , CC:192	{V}
+002e ( 497)		RET		<-		{}
+--------------------------------------------------------------------
+copy_sprite: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:264
+$00 R0(P), $00 R1(P), $00 R2(I), $00 R3(P), $00 R4(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 268)		CONST	R4(C)[0..0]	<-	CI:0	{}
+0001 ( 269)		LOADZ2	R0(P)	<-	V(0 '')+0 	{IS}
+0002 ( 269)		LOADZ2	R1(P)	<-	V(2 '')+0 	{IS}
+0003 ( 269)		JUMP		<-		{}
+		==> 1
+L1: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 269)		CONV37	R2(I)[0..62]	<-	R4(C)[0..62]	{}
+0001 ( 269)		LEAI	R3(P)+0	<-	R1(P)+0, R2(I)[0..62]	{}
+0002 ( 269)		LOADI1	R3(C)[0..255]	<-	R3(PF)+0	{}
+0003 ( 269)		LEAI	R2(P)+0	<-	R0(P)+0, R2(IF)[0..62]	{}
+0004 ( 269)		STOREI1		<-	R2(PF)+0, R3(CF)[0..255]	{}
+0005 ( 268)		BINOP1	R4(C)[1..63]	<-	R4(CF)[0..62], CI:1	{}
+0006 ( 268)		RELOP28	R2(B)[0..1]	<-	R4(C)[1..63], CC:63	{}
+0007 ( 268)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 1
+		==> 2
+L2: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 271)		STOREI1		<-	R0(PF)+63, CC:0	{}
+0001 ( 272)		RET		<-		{}
+--------------------------------------------------------------------
+vic_setmode: C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/vic.h:96
+$00 R0(I), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/vic.c
+0000 (  41)		STOREA1		<-	V(-1 '')+53265 , CC:59	{V}
+0001 (  42)		STOREA1		<-	V(-1 '')+53270 , CC:8	{V}
+0002 (  52)		LOADA1	R0(C)[0..255]	<-	V(-1 '')+56576 	{V}
+0003 (  52)		CONV37	R0(I)[0..255]	<-	R0(CF)[0..255]	{}
+0004 (  52)		BINOP9	R0(I)[0..252]	<-	R0(IF)[0..255], CI:252	{}
+0005 (  52)		BINOP8	R0(I)[0..255]	<-	R0(IF)[0..252], CI:2	{}
+0006 (  52)		STOREA1		<-	V(-1 '')+56576 , R0(CF)[0..255]	{V}
+0007 (  53)		STOREA1		<-	V(-1 '')+53272 , CC:8	{V}
+0008 (  96)		RET		<-		{}
+--------------------------------------------------------------------
+rirq_init_kernal: C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.h:161
+$00 R0(P), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 496)		CALLN		<-	V(7 'rirq_init_tables')+0 	{}
+0001 ( 500)		JSR		<-	V(-1 '')+0 	{}
+0002 ( 505)		STOREA1		<-	V(-1 '')+53274 , CC:1	{V}
+0003 ( 503)		CONST	R0(P)[0..0]	<-	CP0(-1:0 'rirq_isr_kernal_io')	{S}
+0004 ( 503)		STOREA2		<-	V(-1 '')+788 , R0(PF)+0 {V(-1 'rirq_isr_kernal_io')} [0..0]	{}
+0005 ( 506)		LOADA1	R0(C)[0..255]	<-	V(-1 '')+53265 	{V}
+0006 ( 506)		BINOP9	R0(C)[0..127]	<-	R0(CF)[0..255], CC:127	{}
+0007 ( 506)		STOREA1		<-	V(-1 '')+53265 , R0(CF)[0..127]	{V}
+0008 ( 507)		STOREA1		<-	V(-1 '')+53266 , CC:255	{V}
+0009 ( 509)		RET		<-		{}
+--------------------------------------------------------------------
+rirq_init_tables: C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c:482
+
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 491)		STOREG1		<-	V(18 'rasterIRQNext' A)+4 , CC:255	{}
+0001 ( 490)		STOREG1		<-	V(16 'rasterIRQRows' A)+4 , CC:0	{}
+0002 ( 489)		STOREG1		<-	V(17 'rasterIRQIndex' A)+0 , CC:4	{}
+0003 ( 487)		STOREG1		<-	V(17 'rasterIRQIndex' A)+4 , CC:3	{}
+0004 ( 486)		STOREG1		<-	V(16 'rasterIRQRows' A)+3 , CC:255	{}
+0005 ( 487)		STOREG1		<-	V(17 'rasterIRQIndex' A)+3 , CC:2	{}
+0006 ( 486)		STOREG1		<-	V(16 'rasterIRQRows' A)+2 , CC:255	{}
+0007 ( 487)		STOREG1		<-	V(17 'rasterIRQIndex' A)+2 , CC:1	{}
+0008 ( 486)		STOREG1		<-	V(16 'rasterIRQRows' A)+1 , CC:255	{}
+0009 ( 487)		STOREG1		<-	V(17 'rasterIRQIndex' A)+1 , CC:0	{}
+000a ( 486)		STOREG1		<-	V(16 'rasterIRQRows' A)+0 , CC:255	{}
+000b ( 492)		RET		<-		{}
+--------------------------------------------------------------------
+rirq_init_io: C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.h:177
+$00 R0(P), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 566)		CALLN		<-	V(7 'rirq_init_tables')+0 	{}
+0001 ( 570)		JSR		<-	V(-1 '')+0 	{}
+0002 ( 575)		STOREA1		<-	V(-1 '')+53274 , CC:1	{V}
+0003 ( 573)		CONST	R0(P)[0..0]	<-	CP0(-1:0 'rirq_isr_ram_io')	{S}
+0004 ( 573)		STOREA2		<-	V(-1 '')+65534 , R0(PF)+0 {V(-1 'rirq_isr_ram_io')} [0..0]	{}
+0005 ( 576)		LOADA1	R0(C)[0..255]	<-	V(-1 '')+53265 	{V}
+0006 ( 576)		BINOP9	R0(C)[0..127]	<-	R0(CF)[0..255], CC:127	{}
+0007 ( 576)		STOREA1		<-	V(-1 '')+53265 , R0(CF)[0..127]	{V}
+0008 ( 577)		STOREA1		<-	V(-1 '')+53266 , CC:255	{V}
+0009 ( 579)		RET		<-		{}
+--------------------------------------------------------------------
+rirq_build: C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.h:120
+$00 R0(P), $00 R1(I), $00 R2(B), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 365)		LOADZ2	R0(P)	<-	V(0 '')+0 	{S}
+0001 (  31)		STOREI1		<-	R0(P)+1, CC:160	{}
+0002 (  32)		STOREI1		<-	R0(P)+2, CC:0	{}
+0003 (  31)		STOREI1		<-	R0(P)+3, CC:162	{}
+0004 (  32)		STOREI1		<-	R0(P)+4, CC:0	{}
+0005 (  52)		STOREI1		<-	R0(P)+5, CC:205	{}
+0006 (  53)		STOREI1		<-	R0(P)+6, CC:18	{}
+0007 (  54)		STOREI1		<-	R0(P)+7, CC:208	{}
+0008 (  24)		STOREI1		<-	R0(P)+8, CC:176	{}
+0009 (  25)		STOREI1		<-	R0(P)+9, CC:251	{}
+000a (  52)		STOREI1		<-	R0(P)+10, CC:140	{}
+000b (  53)		STOREI1		<-	R0(P)+11, CC:0	{}
+000c (  54)		STOREI1		<-	R0(P)+12, CC:0	{}
+000d ( 120)		LOADZ1	R1(C)[0..255]	<-	V(2 '')+0 	{S}
+000e ( 365)		STOREI1		<-	R0(P)+0, R1(C)[0..3]	{}
+000f ( 373)		BRANCH		<-	R1(C)[0..3]	{}
+		==> 1
+		==> 8
+L1: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 377)		RELOP19	R2(B)[0..1]	<-	R1(C)[0..3], CC:1	{S}
+0001 ( 377)		BRANCH		<-	R2(BF)[0..1]	{}
+		==> 3
+		==> 4
+L3: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/asm6502.c
+0000 (   5)		STOREI1		<-	R0(PF)+13, CC:96	{}
+0001 ( 377)		JUMP		<-		{}
+		==> 2
+L2: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.h
+0000 ( 120)		RET		<-		{}
+L4: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/asm6502.c
+0000 (  52)		STOREI1		<-	R0(P)+13, CC:142	{}
+0001 (  53)		STOREI1		<-	R0(P)+14, CC:0	{}
+0002 (  54)		STOREI1		<-	R0(P)+15, CC:0	{}
+0003 ( 386)		RELOP28	R1(B)[0..1]	<-	CC:2, R1(CF)[0..3]	{S}
+0004 ( 386)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 6
+		==> 7
+L6: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/asm6502.c
+0000 (  31)		STOREI1		<-	R0(P)+16, CC:169	{}
+0001 (  32)		STOREI1		<-	R0(P)+17, CC:0	{}
+0002 (  52)		STOREI1		<-	R0(P)+18, CC:141	{}
+0003 (  53)		STOREI1		<-	R0(P)+19, CC:0	{}
+0004 (  54)		STOREI1		<-	R0(P)+20, CC:0	{}
+0005 ( 391)		CONST	R1(I)[20..20]	<-	CI:20	{}
+0006 ( 386)		JUMP		<-		{}
+		==> 5
+L5: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 391)		LEAI	R0(P)+0	<-	R0(PF)+0, R1(IF)[15..20]	{S}
+0001 ( 377)		JUMP		<-		{}
+		==> 8
+L8: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/asm6502.c
+0000 (   5)		STOREI1		<-	R0(PF)+1, CC:96	{}
+0001 ( 377)		JUMP		<-		{}
+		==> 2
+L7: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 391)		CONST	R1(I)[15..15]	<-	CI:15	{}
+0001 ( 386)		JUMP		<-		{}
+		==> 5
+--------------------------------------------------------------------
+rirq_sort: C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.h:192
+$00 R0(I), $00 R1(P), $00 R2(I), $00 R3(C), $00 R4(C), $00 R5(C), $00 R6(B), $00 R7(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 628)		LOADG1	R0(C)[0..4]	<-	V(17 'rasterIRQIndex' A)+1 	{}
+0001 ( 626)		STOREG1		<-	V(20 'nextIRQ' A)+0 , CC:255	{V}
+0002 ( 628)		CONV37	R0(I)[0..4]	<-	R0(CF)[0..4]	{}
+0003 ( 628)		LEAG	R0(P)[0..4]	<-	V(16 'rasterIRQRows' A)+0 , R0(IF)[0..4]	{}
+0004 ( 628)		LOADI1	R3(C)[0..255]	<-	R0(PF)+0 {V(16 'rasterIRQRows' A)} [0..4]	{}
+0005 ( 629)		CONST	R4(C)[2..2]	<-	CI:2	{}
+0006 ( 631)		JUMP		<-		{}
+		==> 2
+L2: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 631)		CONV37	R0(I)[1..4]	<-	R4(C)[1..4]	{}
+0001 ( 631)		LEAG	R1(P)[1..4]	<-	V(17 'rasterIRQIndex' A)+0 , R0(I)[1..4]	{}
+0002 ( 631)		LOADI1	R5(C)[0..4]	<-	R1(P)+0 {V(17 'rasterIRQIndex' A)} [1..4]	{}
+0003 ( 632)		CONV37	R2(I)[0..4]	<-	R5(C)[0..4]	{}
+0004 ( 632)		LEAG	R2(P)[0..4]	<-	V(16 'rasterIRQRows' A)+0 , R2(IF)[0..4]	{}
+0005 ( 632)		LOADI1	R2(C)[0..255]	<-	R2(PF)+0 {V(16 'rasterIRQRows' A)} [0..4]	{}
+0006 ( 633)		RELOP28	R6(B)[0..1]	<-	R2(C)[0..255], R3(C)[0..255]	{}
+0007 ( 633)		BRANCH		<-	R6(BF)[0..1]	{}
+		==> 4
+		==> 5
+L4: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 635)		LEAG	R0(P)[0..3]	<-	V(17 'rasterIRQIndex' A)+-1 , R0(IF)[1..4]	{}
+0001 ( 635)		LOADI1	R0(C)[0..255]	<-	R0(PF)+0 {V(17 'rasterIRQIndex' A)} [0..3]	{}
+0002 ( 635)		STOREI1		<-	R1(PF)+0 {V(17 'rasterIRQIndex' A)} [1..4], R0(CF)[0..255]	{}
+0003 ( 636)		MOVE	R6(C)[1..4]	<-	R4(C)[1..4]	{}
+0004 ( 637)		JUMP		<-		{}
+		==> 6
+L6: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 637)		CONV37	R0(I)[2..4]	<-	R6(C)[2..4]	{}
+0001 ( 637)		LEAG	R0(P)[0..2]	<-	V(17 'rasterIRQIndex' A)+-2 , R0(IF)[2..4]	{}
+0002 ( 637)		LOADI1	R7(C)[0..4]	<-	R0(P)+0 {V(17 'rasterIRQIndex' A)} [0..2]	{}
+0003 ( 637)		CONV37	R1(I)[0..4]	<-	R7(C)[0..4]	{}
+0004 ( 637)		LEAG	R1(P)[0..4]	<-	V(16 'rasterIRQRows' A)+0 , R1(IF)[0..4]	{}
+0005 ( 637)		LOADI1	R1(C)[0..255]	<-	R1(PF)+0 {V(16 'rasterIRQRows' A)} [0..4]	{}
+0006 ( 637)		RELOP28	R1(B)[0..1]	<-	R2(C)[0..254], R1(CF)[0..255]	{}
+0007 ( 637)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 7
+		==> 8
+L7: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 639)		STOREI1		<-	R0(PF)+1 {V(17 'rasterIRQIndex' A)} [0..2], R7(CF)[0..4]	{}
+0001 ( 640)		BINOP1	R6(C)[1..3]	<-	R6(CF)[2..4], CI:-1	{}
+0002 ( 637)		JUMP		<-		{}
+		==> 6
+L8: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 642)		STOREI1		<-	R0(PF)+1 {V(17 'rasterIRQIndex' A)} [0..2], R5(CF)[0..4]	{}
+0001 ( 629)		JUMP		<-		{}
+		==> 1
+L1: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 629)		BINOP1	R4(C)[1..5]	<-	R4(CF)[0..4], CI:1	{}
+0001 ( 629)		RELOP28	R0(B)[0..1]	<-	R4(C)[1..5], CC:5	{}
+0002 ( 629)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 2
+		==> 3
+L3: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 670)		LOADG1	R0(C)[0..4]	<-	V(17 'rasterIRQIndex' A)+1 	{}
+0001 ( 670)		CONV37	R0(I)[0..4]	<-	R0(CF)[0..4]	{}
+0002 ( 670)		LEAG	R0(P)[0..4]	<-	V(16 'rasterIRQRows' A)+0 , R0(IF)[0..4]	{}
+0003 ( 670)		LOADI1	R1(C)[0..255]	<-	R0(PF)+0 {V(16 'rasterIRQRows' A)} [0..4]	{}
+0004 ( 670)		STOREG1		<-	V(18 'rasterIRQNext' A)+0 , R1(C)[0..255]	{}
+0005 ( 670)		LOADG1	R0(C)[0..4]	<-	V(17 'rasterIRQIndex' A)+2 	{}
+0006 ( 670)		CONV37	R0(I)[0..4]	<-	R0(CF)[0..4]	{}
+0007 ( 670)		LEAG	R0(P)[0..4]	<-	V(16 'rasterIRQRows' A)+0 , R0(IF)[0..4]	{}
+0008 ( 670)		LOADI1	R0(C)[0..255]	<-	R0(PF)+0 {V(16 'rasterIRQRows' A)} [0..4]	{}
+0009 ( 670)		STOREG1		<-	V(18 'rasterIRQNext' A)+1 , R0(CF)[0..255]	{}
+000a ( 670)		LOADG1	R0(C)[0..4]	<-	V(17 'rasterIRQIndex' A)+3 	{}
+000b ( 670)		CONV37	R0(I)[0..4]	<-	R0(CF)[0..4]	{}
+000c ( 670)		LEAG	R0(P)[0..4]	<-	V(16 'rasterIRQRows' A)+0 , R0(IF)[0..4]	{}
+000d ( 670)		LOADI1	R0(C)[0..255]	<-	R0(PF)+0 {V(16 'rasterIRQRows' A)} [0..4]	{}
+000e ( 670)		STOREG1		<-	V(18 'rasterIRQNext' A)+2 , R0(CF)[0..255]	{}
+000f ( 670)		LOADG1	R0(C)[0..4]	<-	V(17 'rasterIRQIndex' A)+4 	{}
+0010 ( 670)		CONV37	R0(I)[0..4]	<-	R0(CF)[0..4]	{}
+0011 ( 670)		LEAG	R0(P)[0..4]	<-	V(16 'rasterIRQRows' A)+0 , R0(IF)[0..4]	{}
+0012 ( 670)		LOADI1	R0(C)[0..255]	<-	R0(PF)+0 {V(16 'rasterIRQRows' A)} [0..4]	{}
+0013 ( 670)		STOREG1		<-	V(18 'rasterIRQNext' A)+3 , R0(CF)[0..255]	{}
+0014 ( 674)		LOADG1	R0(C)[0..255]	<-	V(23 'rirq_count' A)+0 	{V}
+0016 ( 680)		RELOP20	R0(B)[0..1]	<-	R1(C)[0..255], CC:255	{}
+0017 ( 680)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 10
+		==> 9
+L10: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 682)		BINOP2	R1(C)[-1..254]	<-	R1(CF)[0..255], CI:1	{}
+0001 ( 682)		STOREA1		<-	V(-1 '')+53266 , R1(CF)[-1..254]	{V}
+0002 ( 683)		STOREG1		<-	V(20 'nextIRQ' A)+0 , CC:0	{V}
+0003 ( 680)		JUMP		<-		{}
+		==> 9
+L9: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.h
+0000 ( 192)		RET		<-		{}
+L5: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 645)		MOVE	R3(C)[0..255]	<-	R2(CF)[0..255]	{}
+0001 ( 629)		JUMP		<-		{}
+		==> 1
+--------------------------------------------------------------------
+rirq_start: C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.h:184
+
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/rasterirq.c
+0000 ( 692)		JSR		<-	V(-1 '')+0 	{}
+0001 ( 702)		RET		<-		{}
+--------------------------------------------------------------------
+stash_color_rect_to_reu: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:328
+$00 R0(I), $00 R1(I), $00 R2(I), $00 R3(I), $00 R4(P), $00 R5(P), $00 R6(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 290)		CONST	R0(I)[0..0]	<-	CI:0	{}
+0001 ( 290)		JUMP		<-		{}
+		==> 2
+L2: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 290)		BINOP16	R1(I)[0..7168]	<-	R0(I)[0..7], CI:10	{}
+0001 ( 296)		LEAA	R1(P)[16652..23820]	<-	V(-1 '')+16652 , R1(IF)[0..7168]	{}
+0002 ( 297)		BINOP16	R2(I)[0..56]	<-	R0(I)[0..7], CI:3	{}
+0003 ( 296)		CONST	R3(I)[0..0]	<-	CI:0	{}
+0004 ( 301)		JUMP		<-		{}
+		==> 4
+L4: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 301)		LEAI	R4(P)+0 {V(-1 'ABS')} [16652..23860]	<-	R1(P)+0 {V(-1 'ABS')} [16652..23820], R3(I)[0..40]	{}
+0001 ( 300)		LOADI1	R6(C)[0..255]	<-	R4(P)+0 {V(-1 'ABS')} [16652..23860]	{}
+0002 ( 300)		LEAA	R5(P)[12288..12348]	<-	V(-1 '')+12288 , R2(I)[0..60]	{}
+0003 ( 300)		STOREI1		<-	R5(P)+0 {V(-1 'ABS')} [12288..12348], R6(CF)[0..255]	{}
+0004 ( 300)		LOADI1	R6(C)[0..255]	<-	R4(P)+1 {V(-1 'ABS')} [16652..23860]	{}
+0005 ( 300)		STOREI1		<-	R5(P)+1 {V(-1 'ABS')} [12288..12348], R6(CF)[0..255]	{}
+0006 ( 300)		LOADI1	R6(C)[0..255]	<-	R4(P)+2 {V(-1 'ABS')} [16652..23860]	{}
+0007 ( 300)		STOREI1		<-	R5(P)+2 {V(-1 'ABS')} [12288..12348], R6(CF)[0..255]	{}
+0008 ( 300)		LOADI1	R4(C)[0..255]	<-	R4(PF)+3 {V(-1 'ABS')} [16652..23860]	{}
+0009 ( 300)		STOREI1		<-	R5(PF)+3 {V(-1 'ABS')} [12288..12348], R4(CF)[0..255]	{}
+000a ( 297)		BINOP1	R2(I)[4..64]	<-	CI:4, R2(IF)[0..60]	{}
+000b ( 296)		BINOP1	R3(I)[40..80]	<-	R3(IF)[0..40], CI:40	{}
+000c ( 294)		RELOP20	R4(B)[0..1]	<-	R3(I)[40..80], CI:80	{}
+000d ( 294)		BRANCH		<-	R4(BF)[0..1]	{}
+		==> 4
+		==> 3
+L3: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 290)		BINOP1	R0(I)[1..8]	<-	R0(IF)[0..7], CI:1	{}
+0001 ( 288)		RELOP20	R1(B)[0..1]	<-	R0(I)[1..8], CI:8	{}
+0002 ( 288)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 2
+		==> 1
+L1: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/reu.c
+0000 (  41)		STOREA2		<-	V(-1 '')+57090 , CI:12288	{V}
+0001 (  42)		STOREA2		<-	V(-1 '')+57092 , CI:131328	{V}
+0002 (  43)		STOREA1		<-	V(-1 '')+57094 , CC:2	{V}
+0003 (  44)		STOREA2		<-	V(-1 '')+57095 , CI:64	{V}
+0004 (  45)		STOREA1		<-	V(-1 '')+57098 , CC:0	{V}
+0005 (  46)		STOREA1		<-	V(-1 '')+57089 , CC:144	{V}
+0006 ( 332)		RET		<-		{}
+--------------------------------------------------------------------
+set_sprite_phase: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:515
+$00 R0(C), $00 R1(B), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 518)		STOREA1		<-	V(-1 '')+53264 , CC:0	{}
+0001 ( 517)		STOREA1		<-	V(-1 '')+53269 , CC:0	{V}
+0002 ( 520)		LOADZ1	R0(C)[0..255]	<-	V(0 '')+0 	{S}
+0003 ( 520)		RELOP19	R1(B)[0..1]	<-	R0(C)[0..255], CC:1	{S}
+0004 ( 520)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 3
+		==> 6
+L3: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 532)		CALLN		<-	V(14 'set_golfer_layout')+0 	{}
+0001 ( 533)		STOREA1		<-	V(-1 '')+53269 , CC:63	{V}
+0002 ( 534)		JUMP		<-		{}
+		==> 1
+L1: <= D-1: (3)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 552)		RET		<-		{}
+L6: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 520)		RELOP28	R1(B)[0..1]	<-	R0(C)[0..255], CC:1	{S}
+0001 ( 520)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 2
+		==> 7
+L2: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 523)		STOREA1		<-	V(-1 '')+53260 , CC:172	{V}
+0001 ( 524)		STOREA1		<-	V(-1 '')+53261 , CC:116	{V}
+0002 ( 529)		JUMP		<-		{}
+		==> 8
+L8: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 548)		STOREA1		<-	V(-1 '')+53264 , CC:128	{}
+0001 ( 546)		STOREA1		<-	V(-1 '')+53262 , CC:8	{V}
+0002 ( 547)		STOREA1		<-	V(-1 '')+53263 , CC:98	{V}
+0003 ( 549)		STOREA1		<-	V(-1 '')+53269 , CC:192	{V}
+0004 ( 550)		JUMP		<-		{}
+		==> 1
+L7: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 520)		RELOP19	R0(B)[0..1]	<-	R0(CF)[1..255], CC:2	{S}
+0001 ( 520)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 4
+		==> 5
+L4: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 537)		CALLN		<-	V(14 'set_golfer_layout')+0 	{}
+0001 ( 538)		STOREA1		<-	V(-1 '')+53260 , CC:184	{V}
+0002 ( 539)		STOREA1		<-	V(-1 '')+53261 , CC:120	{V}
+0003 ( 540)		STOREA1		<-	V(-1 '')+53269 , CC:127	{V}
+0004 ( 541)		JUMP		<-		{}
+		==> 1
+L5: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 544)		STOREA1		<-	V(-1 '')+53260 , CC:236	{V}
+0001 ( 545)		STOREA1		<-	V(-1 '')+53261 , CC:82	{V}
+0002 ( 550)		JUMP		<-		{}
+		==> 8
+--------------------------------------------------------------------
+set_golfer_layout: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:499
+
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 501)		STOREA1		<-	V(-1 '')+53248 , CC:88	{V}
+0001 ( 502)		STOREA1		<-	V(-1 '')+53249 , CC:126	{V}
+0002 ( 503)		STOREA1		<-	V(-1 '')+53250 , CC:112	{V}
+0003 ( 504)		STOREA1		<-	V(-1 '')+53251 , CC:126	{V}
+0004 ( 505)		STOREA1		<-	V(-1 '')+53252 , CC:88	{V}
+0005 ( 506)		STOREA1		<-	V(-1 '')+53253 , CC:147	{V}
+0006 ( 507)		STOREA1		<-	V(-1 '')+53254 , CC:112	{V}
+0007 ( 508)		STOREA1		<-	V(-1 '')+53255 , CC:147	{V}
+0008 ( 509)		STOREA1		<-	V(-1 '')+53256 , CC:88	{V}
+0009 ( 510)		STOREA1		<-	V(-1 '')+53257 , CC:168	{V}
+000a ( 511)		STOREA1		<-	V(-1 '')+53258 , CC:112	{V}
+000b ( 512)		STOREA1		<-	V(-1 '')+53259 , CC:168	{V}
+000c ( 513)		RET		<-		{}
+--------------------------------------------------------------------
+apply_sprite_animation: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:638
+$00 R0(I), $00 R1(I), $00 R2(I), $01 R3(I), $00 R4(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 640)		LOADZ2	R1(I)[0..65535]	<-	V(2 '')+0 	{S}
+0001 ( 640)		BINOP17	R2(I)[0..8191]	<-	R1(I)[0..65535], CI:3	{S}
+0002 ( 640)		LOADZ1	R4(C)[0..255]	<-	V(1 '')+0 	{S}
+0003 ( 640)		CONV37	R0(I)[0..255]	<-	R4(C)[0..255]	{S}
+0004 ( 640)		BINOP1	R0(I)[0..8446]	<-	R0(IF)[0..255], R2(I)[0..8191]	{S}
+0005 ( 640)		BINOP9	R3(I)[0..3]	<-	R0(IF)[0..8446], CI:3	{S}
+0006 ( 642)		RELOP19	R0(B)[0..1]	<-	R4(C)[0..255], CC:1	{S}
+0007 ( 642)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 1
+		==> 4
+L1: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 644)		STOREC1		<-	V(0 '')+0 , R3(C)[0..3]	{}
+0001 ( 644)		CALLN		<-	V(16 'set_golfer_layout_anim')+0 	{}
+0002 ( 645)		STOREC1		<-	V(0 '')+0 , R3(C)[0..3]	{}
+0003 ( 645)		CALLN		<-	V(17 'set_golfer_colors')+0 	{}
+0004 ( 647)		RELOP19	R0(B)[0..1]	<-	R4(CF)[1..2], CC:2	{S}
+0005 ( 647)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 5
+		==> 3
+L5: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 649)		BINOP17	R0(I)[0..16383]	<-	R1(IF)[0..65535], CI:2	{S}
+0001 ( 649)		BINOP9	R0(I)[0..15]	<-	R0(IF)[0..16383], CI:15	{S}
+0002 ( 649)		BINOP1	R0(I)[180..195]	<-	R0(IF)[0..15], CI:180	{S}
+0003 ( 649)		STOREA1		<-	V(-1 '')+53260 , R0(CF)[180..195]	{V}
+0004 ( 650)		BINOP9	R0(I)[0..7]	<-	R2(IF)[0..8191], CI:7	{S}
+0005 ( 650)		BINOP2	R0(I)[115..122]	<-	CI:122, R0(IF)[0..7]	{S}
+0006 ( 647)		JUMP		<-		{}
+		==> 8
+L8: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 659)		STOREA1		<-	V(-1 '')+53261 , R0(CF)[76..122]	{V}
+0001 ( 660)		BINOP1	R0(I)[6..9]	<-	R3(IF)[0..3], CI:6	{S}
+0002 ( 660)		BINOP9	R0(I)[0..7]	<-	R0(IF)[6..9], CI:7	{S}
+0003 ( 660)		LEAG	R0(P)[0..7]	<-	V(7 'stripe_colors')+0 , R0(IF)[0..7]	{S}
+0004 ( 660)		LOADI1	R0(C)[1..14]	<-	R0(PF)+0 {V(7 'stripe_colors')} [0..7]	{}
+0005 ( 660)		STOREA1		<-	V(-1 '')+53293 , R0(CF)[1..14]	{V}
+0006 ( 654)		JUMP		<-		{}
+		==> 3
+L3: <= D-1: (3)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 668)		RET		<-		{}
+L4: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 642)		RELOP19	R0(B)[0..1]	<-	R4(C)[0..255], CC:2	{S}
+0001 ( 642)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 1
+		==> 2
+L2: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 657)		STOREC1		<-	V(0 '')+0 , CC:0	{}
+0001 ( 654)		RELOP19	R0(B)[0..1]	<-	R4(CF)[0..255], CC:3	{S}
+0002 ( 654)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 6
+		==> 7
+L6: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 656)		CALLN		<-	V(14 'set_golfer_layout')+0 	{}
+0001 ( 657)		CALLN		<-	V(17 'set_golfer_colors')+0 	{}
+0002 ( 658)		BINOP17	R0(I)[0..32767]	<-	R1(IF)[0..65535], CI:1	{S}
+0003 ( 658)		BINOP9	R0(I)[0..63]	<-	R0(IF)[0..32767], CI:63	{S}
+0004 ( 658)		BINOP1	R0(I)[196..259]	<-	R0(IF)[0..63], CI:196	{S}
+0005 ( 658)		STOREA1		<-	V(-1 '')+53260 , R0(CF)[196..259]	{V}
+0006 ( 659)		BINOP9	R0(I)[0..15]	<-	R2(IF)[0..8191], CI:15	{S}
+0007 ( 659)		BINOP1	R0(I)[76..91]	<-	R0(IF)[0..15], CI:76	{S}
+0008 ( 654)		JUMP		<-		{}
+		==> 8
+L7: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 664)		CALLN		<-	V(14 'set_golfer_layout')+0 	{}
+0001 ( 665)		CALLN		<-	V(17 'set_golfer_colors')+0 	{}
+0002 ( 666)		STOREA1		<-	V(-1 '')+53293 , CC:1	{V}
+0003 ( 654)		JUMP		<-		{}
+		==> 3
+--------------------------------------------------------------------
+set_golfer_layout_anim: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:584
+$00 R0(I), $00 R1(I), $00 R2(I), $00 R3(I), $00 R4(I), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 589)		LOADZ1	R0(C)[0..255]	<-	V(0 '')+0 	{S}
+0001 ( 589)		CONV37	R0(I)[0..255]	<-	R0(CF)[0..255]	{S}
+0002 ( 589)		BINOP9	R0(I)[0..3]	<-	R0(IF)[0..255], CI:3	{S}
+0003 ( 589)		RELOP19	R1(B)[0..1]	<-	R0(I)[0..3], CI:2	{S}
+0004 ( 589)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 3
+		==> 5
+L3: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 622)		CONST	R0(I)[104..104]	<-	CI:104	{}
+0001 ( 620)		CONST	R1(I)[80..80]	<-	CI:80	{}
+0002 ( 614)		CONST	R2(I)[120..120]	<-	CI:120	{}
+0003 ( 613)		CONST	R3(I)[120..120]	<-	CI:120	{}
+0004 ( 612)		CONST	R4(I)[96..96]	<-	CI:96	{}
+0005 ( 599)		JUMP		<-		{}
+		==> 1
+L1: <= D-1: (3)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 612)		STOREA1		<-	V(-1 '')+53248 , R4(C)[88..96]	{V}
+0001 ( 613)		STOREA1		<-	V(-1 '')+53249 , R3(C)[120..126]	{V}
+0002 ( 614)		STOREA1		<-	V(-1 '')+53250 , R2(C)[112..120]	{V}
+0003 ( 615)		STOREA1		<-	V(-1 '')+53251 , R3(CF)[120..126]	{V}
+0004 ( 616)		STOREA1		<-	V(-1 '')+53252 , R4(CF)[88..96]	{V}
+0005 ( 617)		STOREA1		<-	V(-1 '')+53253 , CC:147	{V}
+0006 ( 618)		STOREA1		<-	V(-1 '')+53254 , R2(CF)[112..120]	{V}
+0007 ( 619)		STOREA1		<-	V(-1 '')+53255 , CC:147	{V}
+0008 ( 620)		STOREA1		<-	V(-1 '')+53256 , R1(CF)[80..88]	{V}
+0009 ( 621)		STOREA1		<-	V(-1 '')+53257 , CC:168	{V}
+000a ( 622)		STOREA1		<-	V(-1 '')+53258 , R0(CF)[104..112]	{V}
+000b ( 623)		STOREA1		<-	V(-1 '')+53259 , CC:168	{V}
+000c ( 624)		RET		<-		{}
+L5: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 589)		RELOP28	R1(B)[0..1]	<-	R0(I)[0..3], CI:2	{S}
+0001 ( 589)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 7
+		==> 6
+L7: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 589)		RELOP19	R0(B)[0..1]	<-	R0(IF)[0..1], CI:1	{S}
+0001 ( 589)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 2
+		==> 4
+L2: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 622)		CONST	R0(I)[108..108]	<-	CI:108	{}
+0001 ( 620)		CONST	R1(I)[84..84]	<-	CI:84	{}
+0002 ( 614)		CONST	R2(I)[116..116]	<-	CI:116	{}
+0003 ( 613)		CONST	R3(I)[123..123]	<-	CI:123	{}
+0004 ( 612)		CONST	R4(I)[92..92]	<-	CI:92	{}
+0005 ( 594)		JUMP		<-		{}
+		==> 1
+L4: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 622)		CONST	R0(I)[112..112]	<-	CI:112	{}
+0001 ( 620)		CONST	R1(I)[88..88]	<-	CI:88	{}
+0002 ( 614)		CONST	R2(I)[112..112]	<-	CI:112	{}
+0003 ( 613)		CONST	R3(I)[126..126]	<-	CI:126	{}
+0004 ( 612)		CONST	R4(I)[88..88]	<-	CI:88	{}
+0005 ( 609)		JUMP		<-		{}
+		==> 1
+L6: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 589)		RELOP19	R0(B)[0..1]	<-	R0(IF)[2..3], CI:3	{S}
+0001 ( 589)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 2
+		==> 4
+--------------------------------------------------------------------
+set_golfer_colors: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:626
+$00 R0(I), $00 R1(P), $00 R2(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 628)		LOADZ1	R0(C)[0..255]	<-	V(0 '')+0 	{S}
+0001 ( 628)		CONV37	R0(I)[0..255]	<-	R0(CF)[0..255]	{S}
+0002 ( 628)		BINOP9	R0(I)[0..3]	<-	R0(IF)[0..255], CI:3	{S}
+0003 ( 630)		LEAG	R1(P)[0..3]	<-	V(7 'stripe_colors')+0 , R0(I)[0..3]	{S}
+0004 ( 630)		LOADI1	R2(C)[1..13]	<-	R1(P)+0 {V(7 'stripe_colors')} [0..3]	{}
+0005 ( 630)		STOREA1		<-	V(-1 '')+53287 , R2(CF)[1..13]	{V}
+0006 ( 631)		LOADI1	R2(C)[3..14]	<-	R1(P)+1 {V(7 'stripe_colors')} [0..3]	{}
+0007 ( 631)		STOREA1		<-	V(-1 '')+53288 , R2(CF)[3..14]	{V}
+0008 ( 632)		LOADI1	R2(C)[3..14]	<-	R1(P)+2 {V(7 'stripe_colors')} [0..3]	{}
+0009 ( 632)		STOREA1		<-	V(-1 '')+53289 , R2(CF)[3..14]	{V}
+000a ( 633)		LOADI1	R2(C)[3..14]	<-	R1(P)+3 {V(7 'stripe_colors')} [0..3]	{}
+000b ( 633)		STOREA1		<-	V(-1 '')+53290 , R2(CF)[3..14]	{V}
+000c ( 634)		LOADI1	R1(C)[4..14]	<-	R1(PF)+4 {V(7 'stripe_colors')} [0..3]	{}
+000d ( 634)		STOREA1		<-	V(-1 '')+53291 , R1(CF)[4..14]	{V}
+000e ( 635)		BINOP1	R0(I)[5..8]	<-	R0(IF)[0..3], CI:5	{S}
+000f ( 635)		BINOP9	R0(I)[0..7]	<-	R0(IF)[5..8], CI:7	{S}
+0010 ( 635)		LEAG	R0(P)[0..7]	<-	V(7 'stripe_colors')+0 , R0(IF)[0..7]	{S}
+0011 ( 635)		LOADI1	R0(C)[1..14]	<-	R0(PF)+0 {V(7 'stripe_colors')} [0..7]	{}
+0012 ( 635)		STOREA1		<-	V(-1 '')+53292 , R0(CF)[1..14]	{V}
+0013 ( 636)		RET		<-		{}
+--------------------------------------------------------------------
+draw_baked_marker: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:365
+$00 R0(I), $00 R1(P), $00 R2(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 372)		CONST	R2(C)[0..0]	<-	CI:0	{}
+0001 ( 373)		JUMP		<-		{}
+		==> 1
+L1: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 373)		CONV37	R0(I)[0..7]	<-	R2(C)[0..7]	{}
+0001 ( 373)		LEAG	R1(P)[0..7]	<-	V(70 'baked_pattern')+0 , R0(I)[0..7]	{}
+0002 ( 373)		LOADI1	R1(C)[0..255]	<-	R1(PF)+0 {V(70 'baked_pattern')} [0..7]	{}
+0003 ( 373)		LEAA	R0(P)[27328..27335]	<-	V(-1 '')+27328 , R0(IF)[0..7]	{}
+0004 ( 373)		STOREI1		<-	R0(PF)+0 {V(-1 'ABS')} [27328..27335], R1(CF)[0..255]	{}
+0005 ( 372)		BINOP1	R2(C)[1..8]	<-	R2(CF)[0..7], CI:1	{}
+0006 ( 372)		RELOP28	R0(B)[0..1]	<-	R2(C)[1..8], CC:8	{}
+0007 ( 372)		BRANCH		<-	R0(BF)[0..1]	{}
+		==> 1
+		==> 2
+L2: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 374)		RET		<-		{}
+--------------------------------------------------------------------
+fetch_color_rect_from_reu: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:334
+$00 R0(I), $00 R1(I), $00 R2(I), $00 R3(P), $00 R4(C), $00 R5(C), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/.tools/oscar64/oscar64/include/c64/reu.c
+0000 (  52)		STOREA2		<-	V(-1 '')+57090 , CI:12288	{V}
+0001 (  53)		STOREA2		<-	V(-1 '')+57092 , CI:131328	{V}
+0002 (  54)		STOREA1		<-	V(-1 '')+57094 , CC:2	{V}
+0003 (  55)		STOREA2		<-	V(-1 '')+57095 , CI:64	{V}
+0004 (  56)		STOREA1		<-	V(-1 '')+57098 , CC:0	{V}
+0005 (  57)		STOREA1		<-	V(-1 '')+57089 , CC:145	{V}
+0006 ( 312)		CONST	R0(I)[0..0]	<-	CI:0	{}
+0007 ( 312)		JUMP		<-		{}
+		==> 2
+L2: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 312)		BINOP16	R1(I)[0..7168]	<-	R0(I)[0..7], CI:10	{}
+0001 ( 322)		LEAA	R1(P)[16652..23820]	<-	V(-1 '')+16652 , R1(IF)[0..7168]	{I}
+0002 ( 319)		BINOP16	R2(I)[0..56]	<-	R0(I)[0..7], CI:3	{}
+0003 ( 316)		CONST	R4(C)[2..2]	<-	CI:2	{}
+0004 ( 323)		JUMP		<-		{}
+		==> 4
+L4: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 323)		LEAA	R3(P)[12288..12348]	<-	V(-1 '')+12288 , R2(I)[0..60]	{}
+0001 ( 322)		LOADI1	R5(C)[0..255]	<-	R3(P)+0 {V(-1 'ABS')} [12288..12348]	{}
+0002 ( 322)		STOREI1		<-	R1(P)+0 {V(-1 'ABS')} [16652..23863], R5(CF)[0..255]	{}
+0003 ( 322)		LOADI1	R5(C)[0..255]	<-	R3(P)+1 {V(-1 'ABS')} [12288..12348]	{}
+0004 ( 322)		STOREI1		<-	R1(P)+1 {V(-1 'ABS')} [16652..23860], R5(CF)[0..255]	{}
+0005 ( 322)		LOADI1	R5(C)[0..255]	<-	R3(P)+2 {V(-1 'ABS')} [12288..12348]	{}
+0006 ( 322)		STOREI1		<-	R1(P)+2 {V(-1 'ABS')} [16652..23860], R5(CF)[0..255]	{}
+0007 ( 322)		LOADI1	R3(C)[0..255]	<-	R3(PF)+3 {V(-1 'ABS')} [12288..12348]	{}
+0008 ( 322)		STOREI1		<-	R1(P)+3 {V(-1 'ABS')} [16652..23860], R3(CF)[0..255]	{}
+0009 ( 319)		BINOP1	R2(I)[4..64]	<-	CI:4, R2(IF)[0..60]	{}
+000a ( 322)		LEAI	R1(P)+0 {V(-1 'ABS')} [16692..23860]	<-	R1(PF)+0 {V(-1 'ABS')} [16652..23860], CI:40	{}
+000b ( 316)		BINOP2	R4(C)[0..1]	<-	R4(CF)[1..2], CI:1	{}
+000c ( 316)		RELOP27	R3(B)[0..1]	<-	R4(C)[0..1], CC:0	{}
+000d ( 316)		BRANCH		<-	R3(BF)[0..1]	{}
+		==> 4
+		==> 3
+L3: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 312)		BINOP1	R0(I)[1..8]	<-	R0(IF)[0..7], CI:1	{}
+0001 ( 310)		RELOP20	R1(B)[0..1]	<-	R0(I)[1..8], CI:8	{}
+0002 ( 310)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 2
+		==> 1
+L1: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 338)		RET		<-		{}
+--------------------------------------------------------------------
+draw_color_marker: C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c:340
+$00 R0(I), $00 R1(I), $00 R2(I), $00 R3(I), $00 R4(I), $02 R5(I), $00 R6(I), $03 R7(I), $00 R8(I), 
+L0: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 346)		CONST	R0(I)[0..0]	<-	CI:0	{}
+0001 ( 346)		JUMP		<-		{}
+		==> 1
+L1: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 346)		BINOP16	R1(I)[0..7168]	<-	R0(I)[0..7], CI:10	{}
+0001 ( 359)		LEAA	R1(P)[16652..23820]	<-	V(-1 '')+16652 , R1(IF)[0..7168]	{I}
+0002 ( 356)		MOVE	R2(I)[0..7]	<-	R0(I)[0..7]	{I}
+0003 ( 352)		CONST	R3(I)[0..0]	<-	CI:0	{}
+0004 ( 356)		JUMP		<-		{}
+		==> 4
+L4: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 356)		MOVE	R4(I)[0..8]	<-	R2(I)[0..8]	{}
+0001 ( 357)		MOVE	R5(I)[0..1]	<-	R3(I)[0..1]	{}
+0002 ( 356)		CONST	R6(I)[0..0]	<-	CI:0	{}
+0003 ( 357)		JUMP		<-		{}
+		==> 6
+L6: <= D-1: (2) Head P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 357)		BINOP9	R7(I)[0..1]	<-	R5(I)[0..4], CI:1	{}
+0001 ( 357)		RELOP20	R7(B)[0..1]	<-	R7(IF)[0..1], CI:0	{}
+0002 ( 357)		BRANCH		<-	R7(BF)[0..1]	{}
+		==> 7
+		==> 8
+L7: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 359)		CONST	R7(I)[0..0]	<-	CI:0	{}
+0001 ( 357)		JUMP		<-		{}
+		==> 9
+L9: <= D-1: (2)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 356)		BINOP1	R4(I)[2..13]	<-	R4(IF)[0..11], CI:2	{}
+0001 ( 356)		BINOP9	R8(I)[0..7]	<-	R4(I)[2..13], CI:7	{}
+0002 ( 356)		LEAG	R8(P)[0..7]	<-	V(7 'stripe_colors')+0 , R8(IF)[0..7]	{}
+0003 ( 356)		LOADI1	R8(C)[1..14]	<-	R8(PF)+0 {V(7 'stripe_colors')} [0..7]	{}
+0004 ( 359)		CONV37	R8(I)[1..14]	<-	R8(CF)[1..14]	{}
+0005 ( 359)		BINOP16	R8(I)[16..224]	<-	R8(IF)[1..14], CI:4	{}
+0006 ( 359)		BINOP8	R7(I)[0..255]	<-	R8(IF)[16..224], R7(IF)[0..1]	{}
+0007 ( 359)		LEAI	R8(P)+0 {V(-1 'ABS')} [16652..23863]	<-	R1(P)+0 {V(-1 'ABS')} [16652..23860], R6(I)[0..3]	{}
+0008 ( 359)		STOREI1		<-	R8(PF)+0 {V(-1 'ABS')} [16652..23863], R7(CF)[0..255]	{}
+0009 ( 356)		BINOP1	R4(I)[1..12]	<-	R4(IF)[2..13], CI:-1	{}
+000a ( 357)		BINOP1	R5(I)[1..5]	<-	R5(IF)[0..4], CI:1	{}
+000b ( 356)		BINOP1	R6(I)[1..4]	<-	R6(IF)[0..3], CI:1	{}
+000c ( 354)		RELOP20	R7(B)[0..1]	<-	R6(I)[1..4], CI:4	{}
+000d ( 354)		BRANCH		<-	R7(BF)[0..1]	{}
+		==> 6
+		==> 5
+L5: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 356)		BINOP1	R2(I)[1..9]	<-	R2(IF)[0..8], CI:1	{}
+0001 ( 359)		LEAI	R1(P)+0 {V(-1 'ABS')} [16692..23860]	<-	R1(PF)+0 {V(-1 'ABS')} [16652..23860], CI:40	{}
+0002 ( 352)		BINOP1	R3(I)[1..2]	<-	R3(IF)[0..1], CI:1	{}
+0003 ( 350)		RELOP20	R4(B)[0..1]	<-	R3(I)[1..2], CI:2	{}
+0004 ( 350)		BRANCH		<-	R4(BF)[0..1]	{}
+		==> 4
+		==> 2
+L2: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 346)		BINOP1	R0(I)[1..8]	<-	R0(IF)[0..7], CI:1	{}
+0001 ( 344)		RELOP20	R1(B)[0..1]	<-	R0(I)[1..8], CI:8	{}
+0002 ( 344)		BRANCH		<-	R1(BF)[0..1]	{}
+		==> 1
+		==> 3
+L3: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 363)		RET		<-		{}
+L8: <= D-1: (1)  P-1 C:/Users/marco/Desktop/C64u-Projects/c64golf/src/c64/game/afli_reu_color_4x2_restore_probe.c
+0000 ( 359)		CONST	R7(I)[1..1]	<-	CI:1	{}
+0001 ( 357)		JUMP		<-		{}
+		==> 9
