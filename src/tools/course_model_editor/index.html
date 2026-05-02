@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C64 Golf Course Model Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121512;
+      --panel: #1b211b;
+      --panel-2: #222922;
+      --ink: #edf3e7;
+      --muted: #aab6a4;
+      --line: #3b4938;
+      --accent: #72d06d;
+      --warn: #e7c85d;
+      --bad: #ef786b;
+      --water: #4aa3c8;
+      --sand: #d3bc70;
+      --green: #80c963;
+      --fairway: #4d9a4c;
+      --rough: #2d5a35;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.4;
+    }
+
+    main {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 0;
+    }
+
+    aside {
+      border-right: 1px solid var(--line);
+      background: #171c17;
+      padding: 16px;
+      overflow: auto;
+    }
+
+    section {
+      min-width: 0;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: 21px;
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: 15px;
+      margin: 18px 0 10px;
+      color: #dfead8;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 5px;
+      color: #d8e5d2;
+      font-size: 12px;
+      font-weight: 650;
+      text-transform: uppercase;
+    }
+
+    select,
+    input,
+    button,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel-2);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    select,
+    input,
+    button {
+      min-height: 36px;
+      padding: 7px 10px;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    input[type="number"] {
+      text-align: right;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:hover,
+    select:hover {
+      border-color: #6a8064;
+    }
+
+    .budget {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .hole-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .budget button {
+      min-width: 0;
+      padding: 7px 4px;
+    }
+
+    button.active {
+      border-color: var(--accent);
+      background: #244022;
+      color: #f4fff1;
+    }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggles button {
+      font-size: 13px;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preset-row button {
+      min-width: 0;
+      font-size: 12px;
+      padding: 7px 4px;
+    }
+
+    .elevation-editor {
+      display: grid;
+      gap: 8px;
+    }
+
+    .elev-row {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) 58px;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .elev-row span {
+      font-family: "Cascadia Mono", Consolas, monospace;
+    }
+
+    #elevationProfile {
+      width: 100%;
+      aspect-ratio: 260 / 86;
+      margin-top: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px;
+      background: var(--panel);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 12px;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 2px;
+      flex: 0 0 auto;
+    }
+
+    .workspace {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .surface,
+    .export-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .surface-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .surface-head span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      image-rendering: pixelated;
+      border: 1px solid #0f140f;
+      background: #0b100b;
+    }
+
+    #perspective {
+      aspect-ratio: 320 / 200;
+    }
+
+    #topdown {
+      aspect-ratio: 1 / 1;
+    }
+
+    .exports {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    textarea {
+      min-height: 280px;
+      resize: vertical;
+      padding: 10px;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 12px;
+      white-space: pre;
+    }
+
+    .export-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .notice {
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      background: #192419;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .over {
+      color: var(--bad);
+    }
+
+    .near {
+      color: var(--warn);
+    }
+
+    @media (max-width: 980px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .workspace,
+      .exports {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <aside>
+      <h1>Course Model Preview</h1>
+      <p>2.5D yard model to standard-hires polygon draw list.</p>
+
+      <label for="holeSelect">Hole Example</label>
+      <select id="holeSelect"></select>
+      <div class="hole-actions">
+        <button type="button" id="randomHole">Generate Random</button>
+      </div>
+
+      <label>Polygon Budget</label>
+      <div class="budget" id="budgetButtons">
+        <button type="button" data-budget="50">50</button>
+        <button type="button" data-budget="75">75</button>
+        <button type="button" data-budget="100">100</button>
+        <button type="button" data-budget="200">200</button>
+        <button type="button" data-budget="300">300</button>
+      </div>
+
+      <label for="cameraSelect">Camera</label>
+      <select id="cameraSelect">
+        <option value="0">Lower horizon A</option>
+        <option value="1" selected>Lower horizon B</option>
+        <option value="2">Lower horizon C</option>
+      </select>
+
+      <h2>Elevation</h2>
+      <div class="preset-row">
+        <button type="button" data-elev-preset="flat">Flat</button>
+        <button type="button" data-elev-preset="uphill">Uphill</button>
+        <button type="button" data-elev-preset="valley">Valley</button>
+        <button type="button" data-elev-preset="rolling">Rolling</button>
+      </div>
+      <div class="elevation-editor" id="elevationEditor"></div>
+      <canvas id="elevationProfile" width="260" height="86"></canvas>
+
+      <label>View Options</label>
+      <div class="toggles">
+        <button type="button" id="wireToggle">Outlines</button>
+        <button type="button" id="gridToggle">Yard Grid</button>
+      </div>
+
+      <h2>Counts</h2>
+      <div class="stats" id="stats"></div>
+      <div class="notice" id="budgetNote"></div>
+
+      <h2>Terrain</h2>
+      <div class="legend" id="legend"></div>
+
+      <h2>Model Contract</h2>
+      <p><strong>x</strong> is lateral left/right in yards, <strong>z</strong> is distance down the hole, and <strong>elev</strong> is height in yards. The preview uses 2.5D elevation only for projection.</p>
+    </aside>
+
+    <section class="workspace">
+      <div class="surface">
+        <div class="surface-head">
+          <h2>Top-Down Yard Model</h2>
+          <span id="holeMeta"></span>
+        </div>
+        <canvas id="topdown" width="720" height="720"></canvas>
+      </div>
+
+      <div class="surface">
+        <div class="surface-head">
+          <h2>C64 Standard-Hires Preview</h2>
+          <span>320 x 200 mono pattern preview</span>
+        </div>
+        <canvas id="perspective" width="320" height="200"></canvas>
+      </div>
+
+      <div class="exports">
+        <div class="export-panel">
+          <div class="surface-head">
+            <h2>Debug JSON</h2>
+            <span>model, generated polygons, counts</span>
+          </div>
+          <textarea id="jsonOut" spellcheck="false"></textarea>
+          <div class="export-actions">
+            <button type="button" id="copyJson">Copy JSON</button>
+            <button type="button" id="downloadJson">Download JSON</button>
+          </div>
+        </div>
+
+        <div class="export-panel">
+          <div class="surface-head">
+            <h2>Oscar64 C Arrays</h2>
+            <span>fixed-point yard coordinates</span>
+          </div>
+          <textarea id="cOut" spellcheck="false"></textarea>
+          <div class="export-actions">
+            <button type="button" id="copyC">Copy C</button>
+            <button type="button" id="downloadC">Download C</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const TERRAIN = {
+      base: { label: "Rough/base", color: "#2d5a35", order: 0 },
+      rough: { label: "Rough island", color: "#3b6e3d", order: 1 },
+      water: { label: "Water", color: "#4aa3c8", order: 2 },
+      fairway: { label: "Fairway", color: "#64b35d", order: 3 },
+      green: { label: "Green", color: "#93d66d", order: 4 },
+      bunker: { label: "Bunker", color: "#d3bc70", order: 5 }
+    };
+
+    const cameras = [
+      { name: "lower-a", horizon: 62, depth: 1180, focal: 176, zoff: 4, centerShift: -4, elevScale: 1.35 },
+      { name: "lower-b", horizon: 72, depth: 1060, focal: 152, zoff: 7, centerShift: 0, elevScale: 1.25 },
+      { name: "lower-c", horizon: 82, depth: 920, focal: 132, zoff: 10, centerShift: 5, elevScale: 1.15 }
+    ];
+
+    const budgetProfiles = {
+      50: { fairwaySegments: 14, ellipseNear: 10, ellipseFar: 6, includeRough: false, maxHazards: 5 },
+      75: { fairwaySegments: 18, ellipseNear: 14, ellipseFar: 8, includeRough: true, maxHazards: 7 },
+      100: { fairwaySegments: 24, ellipseNear: 18, ellipseFar: 12, includeRough: true, maxHazards: 10 },
+      200: {
+        fairwaySegments: 82,
+        ellipseNear: 18,
+        ellipseFar: 12,
+        includeRough: true,
+        maxHazards: 10,
+        extraFairwayDetail: 80,
+        extraRoughContours: 40
+      },
+      300: {
+        fairwaySegments: 112,
+        ellipseNear: 18,
+        ellipseFar: 12,
+        includeRough: true,
+        maxHazards: 10,
+        extraFairwayDetail: 120,
+        extraRoughContours: 110
+      }
+    };
+
+    const holes = [
+      {
+        id: "dogleg-left-water",
+        name: "Dogleg Left Carry",
+        par: 4,
+        lengthYards: 410,
+        cameraZ: -12,
+        centerline: [
+          { z: 0, x: 0, elev: 0, fairwayWidth: 36 },
+          { z: 95, x: -8, elev: 2, fairwayWidth: 38 },
+          { z: 170, x: -28, elev: 5, fairwayWidth: 34 },
+          { z: 280, x: -18, elev: 8, fairwayWidth: 30 },
+          { z: 410, x: 20, elev: 6, fairwayWidth: 0 }
+        ],
+        green: { z: 410, x: 20, rx: 23, rz: 18, elev: 6 },
+        hazards: [
+          { type: "water", shape: "ellipse", x: -12, z: 150, rx: 52, rz: 19, elev: -1, importance: 10 },
+          { type: "bunker", shape: "ellipse", x: 46, z: 378, rx: 16, rz: 9, elev: 6, importance: 8 },
+          { type: "bunker", shape: "ellipse", x: -2, z: 392, rx: 13, rz: 7, elev: 6, importance: 6 },
+          { type: "rough", shape: "polygon", points: [
+            { x: -74, z: 205 }, { x: -50, z: 190 }, { x: -24, z: 218 }, { x: -42, z: 250 }
+          ], importance: 3 }
+        ]
+      },
+      {
+        id: "right-bend-crosswater",
+        name: "Right Bend Crosswater",
+        par: 5,
+        lengthYards: 505,
+        cameraZ: -16,
+        centerline: [
+          { z: 0, x: 0, elev: 0, fairwayWidth: 40 },
+          { z: 125, x: 12, elev: 1, fairwayWidth: 42 },
+          { z: 250, x: 42, elev: 3, fairwayWidth: 34 },
+          { z: 380, x: 35, elev: 1, fairwayWidth: 30 },
+          { z: 505, x: -6, elev: 4, fairwayWidth: 0 }
+        ],
+        green: { z: 505, x: -6, rx: 25, rz: 19, elev: 4 },
+        hazards: [
+          { type: "water", shape: "polygon", points: [
+            { x: -92, z: 220 }, { x: 70, z: 248 }, { x: 78, z: 280 }, { x: -78, z: 255 }
+          ], importance: 10 },
+          { type: "bunker", shape: "ellipse", x: -35, z: 470, rx: 17, rz: 10, elev: 4, importance: 8 },
+          { type: "bunker", shape: "ellipse", x: 22, z: 486, rx: 14, rz: 8, elev: 4, importance: 7 },
+          { type: "rough", shape: "ellipse", x: 78, z: 335, rx: 28, rz: 36, elev: 2, importance: 4 }
+        ]
+      },
+      {
+        id: "bunker-ladder",
+        name: "Bunker Ladder Approach",
+        par: 4,
+        lengthYards: 365,
+        cameraZ: -10,
+        centerline: [
+          { z: 0, x: 0, elev: 0, fairwayWidth: 34 },
+          { z: 95, x: 6, elev: 1, fairwayWidth: 36 },
+          { z: 190, x: -4, elev: 4, fairwayWidth: 30 },
+          { z: 285, x: 8, elev: 7, fairwayWidth: 26 },
+          { z: 365, x: 4, elev: 9, fairwayWidth: 0 }
+        ],
+        green: { z: 365, x: 4, rx: 21, rz: 17, elev: 9 },
+        hazards: [
+          { type: "bunker", shape: "ellipse", x: -34, z: 132, rx: 18, rz: 9, elev: 1, importance: 6 },
+          { type: "bunker", shape: "ellipse", x: 36, z: 185, rx: 19, rz: 10, elev: 3, importance: 7 },
+          { type: "bunker", shape: "ellipse", x: -28, z: 245, rx: 18, rz: 10, elev: 6, importance: 8 },
+          { type: "bunker", shape: "ellipse", x: 31, z: 323, rx: 15, rz: 8, elev: 8, importance: 9 },
+          { type: "water", shape: "ellipse", x: -72, z: 300, rx: 32, rz: 24, elev: 5, importance: 5 }
+        ]
+      },
+      {
+        id: "short-coastal",
+        name: "Short Coastal Target",
+        par: 3,
+        lengthYards: 188,
+        cameraZ: -6,
+        centerline: [
+          { z: 0, x: 0, elev: 0, fairwayWidth: 24 },
+          { z: 58, x: -3, elev: -1, fairwayWidth: 26 },
+          { z: 116, x: 5, elev: 1, fairwayWidth: 24 },
+          { z: 188, x: 18, elev: 3, fairwayWidth: 0 }
+        ],
+        green: { z: 188, x: 18, rx: 24, rz: 18, elev: 3 },
+        hazards: [
+          { type: "water", shape: "polygon", points: [
+            { x: -96, z: 52 }, { x: 14, z: 70 }, { x: 4, z: 118 }, { x: -102, z: 130 }
+          ], importance: 10 },
+          { type: "bunker", shape: "ellipse", x: 49, z: 166, rx: 15, rz: 8, elev: 3, importance: 9 },
+          { type: "bunker", shape: "ellipse", x: -8, z: 180, rx: 12, rz: 7, elev: 3, importance: 7 },
+          { type: "rough", shape: "ellipse", x: 70, z: 102, rx: 24, rz: 28, elev: 1, importance: 4 }
+        ]
+      }
+    ];
+
+    let state = {
+      holeIndex: 0,
+      budget: 75,
+      cameraIndex: 1,
+      outlines: true,
+      grid: true
+    };
+
+    let randomHoleSerial = 1;
+
+    const els = {
+      holeSelect: document.getElementById("holeSelect"),
+      randomHole: document.getElementById("randomHole"),
+      cameraSelect: document.getElementById("cameraSelect"),
+      budgetButtons: document.getElementById("budgetButtons"),
+      wireToggle: document.getElementById("wireToggle"),
+      gridToggle: document.getElementById("gridToggle"),
+      stats: document.getElementById("stats"),
+      budgetNote: document.getElementById("budgetNote"),
+      legend: document.getElementById("legend"),
+      topdown: document.getElementById("topdown"),
+      perspective: document.getElementById("perspective"),
+      elevationEditor: document.getElementById("elevationEditor"),
+      elevationProfile: document.getElementById("elevationProfile"),
+      holeMeta: document.getElementById("holeMeta"),
+      jsonOut: document.getElementById("jsonOut"),
+      cOut: document.getElementById("cOut")
+    };
+
+    const ctxTop = els.topdown.getContext("2d");
+    const ctxPersp = els.perspective.getContext("2d");
+    const ctxElev = els.elevationProfile.getContext("2d");
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function clamp(value, lo, hi) {
+      return Math.max(lo, Math.min(hi, value));
+    }
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function randInt(min, max) {
+      return Math.floor(rand(min, max + 1));
+    }
+
+    function pick(items) {
+      return items[randInt(0, items.length - 1)];
+    }
+
+    function featureZ(feature) {
+      if (typeof feature.z === "number") return feature.z;
+      if (feature.points && feature.points.length) {
+        return feature.points.reduce((sum, p) => sum + p.z, 0) / feature.points.length;
+      }
+      return 0;
+    }
+
+    function initializeElevationOffsets() {
+      for (const hole of holes) {
+        syncHoleFeatureOffsets(hole);
+      }
+    }
+
+    function syncHoleFeatureOffsets(hole) {
+        hole.green.elevOffset = (hole.green.elev || 0) - pointAt(hole, hole.green.z).elev;
+        for (const hazard of hole.hazards) {
+          const z = featureZ(hazard);
+          hazard.elevOffset = (hazard.elev || 0) - pointAt(hole, z).elev;
+        }
+    }
+
+    function syncFeatureElevations(hole) {
+      hole.green.elev = round1(pointAt(hole, hole.green.z).elev + (hole.green.elevOffset || 0));
+      for (const hazard of hole.hazards) {
+        const z = featureZ(hazard);
+        hazard.elev = round1(pointAt(hole, z).elev + (hazard.elevOffset || 0));
+      }
+    }
+
+    function pointAt(hole, z) {
+      const stations = hole.centerline;
+      if (z <= stations[0].z) return { ...stations[0] };
+      for (let i = 0; i < stations.length - 1; i++) {
+        const a = stations[i];
+        const b = stations[i + 1];
+        if (z <= b.z) {
+          const t = (z - a.z) / (b.z - a.z);
+          return {
+            z,
+            x: lerp(a.x, b.x, t),
+            elev: lerp(a.elev, b.elev, t),
+            fairwayWidth: lerp(a.fairwayWidth, b.fairwayWidth, t)
+          };
+        }
+      }
+      return { ...stations[stations.length - 1] };
+    }
+
+    function tangentAt(hole, z) {
+      const dz = Math.max(4, hole.lengthYards / 80);
+      const a = pointAt(hole, clamp(z - dz, 0, hole.lengthYards));
+      const b = pointAt(hole, clamp(z + dz, 0, hole.lengthYards));
+      const vx = b.x - a.x;
+      const vz = b.z - a.z || 1;
+      const len = Math.hypot(vx, vz) || 1;
+      return { x: vx / len, z: vz / len };
+    }
+
+    function normalAt(hole, z) {
+      const t = tangentAt(hole, z);
+      return { x: -t.z, z: t.x };
+    }
+
+    function ellipsePoints(feature, segments) {
+      const points = [];
+      for (let i = 0; i < segments; i++) {
+        const a = -Math.PI / 2 + (i / segments) * Math.PI * 2;
+        points.push({
+          x: feature.x + Math.cos(a) * feature.rx,
+          z: feature.z + Math.sin(a) * feature.rz,
+          elev: feature.elev || 0
+        });
+      }
+      return removeCollinear(points);
+    }
+
+    function removeCollinear(points) {
+      if (points.length <= 4) return points;
+      const out = [];
+      for (let i = 0; i < points.length; i++) {
+        const a = points[(i + points.length - 1) % points.length];
+        const b = points[i];
+        const c = points[(i + 1) % points.length];
+        const area = Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x));
+        if (area > 0.18) out.push(b);
+      }
+      return out;
+    }
+
+    function makeFairwayPolys(hole, profile) {
+      const polys = [];
+      const steps = profile.fairwaySegments;
+      for (let i = 0; i < steps; i++) {
+        const z0 = lerp(0, hole.lengthYards, i / steps);
+        const z1 = lerp(0, hole.lengthYards, (i + 1) / steps);
+        const a = pointAt(hole, z0);
+        const b = pointAt(hole, z1);
+        const na = normalAt(hole, z0);
+        const nb = normalAt(hole, z1);
+        const wa = Math.max(2, a.fairwayWidth * 0.5);
+        const wb = Math.max(2, b.fairwayWidth * 0.5);
+        const pts = [
+          { x: a.x - na.x * wa, z: a.z - na.z * wa, elev: a.elev },
+          { x: a.x + na.x * wa, z: a.z + na.z * wa, elev: a.elev },
+          { x: b.x + nb.x * wb, z: b.z + nb.z * wb, elev: b.elev },
+          { x: b.x - nb.x * wb, z: b.z - nb.z * wb, elev: b.elev }
+        ];
+        polys.push(poly("fairway", pts, "fairway_strip_" + i, 40 + i));
+      }
+      return polys;
+    }
+
+    function makeFairwayDetailPolys(hole, profile) {
+      const polys = [];
+      const steps = profile.extraFairwayDetail || 0;
+      for (let i = 0; i < steps; i++) {
+        const z0 = lerp(0, hole.lengthYards, i / steps);
+        const z1 = lerp(0, hole.lengthYards, (i + 1) / steps);
+        const a = pointAt(hole, z0);
+        const b = pointAt(hole, z1);
+        const na = normalAt(hole, z0);
+        const nb = normalAt(hole, z1);
+        const side = i % 2 === 0 ? -1 : 1;
+        const inner = Math.max(0, a.fairwayWidth * 0.12);
+        const outer = Math.max(2, a.fairwayWidth * (0.35 + (i % 3) * 0.04));
+        const innerB = Math.max(0, b.fairwayWidth * 0.12);
+        const outerB = Math.max(2, b.fairwayWidth * (0.35 + ((i + 1) % 3) * 0.04));
+        const pts = [
+          { x: a.x + na.x * side * inner, z: a.z + na.z * side * inner, elev: a.elev },
+          { x: a.x + na.x * side * outer, z: a.z + na.z * side * outer, elev: a.elev },
+          { x: b.x + nb.x * side * outerB, z: b.z + nb.z * side * outerB, elev: b.elev },
+          { x: b.x + nb.x * side * innerB, z: b.z + nb.z * side * innerB, elev: b.elev }
+        ];
+        polys.push(poly("fairway", pts, "fairway_detail_" + i, 80 + i));
+      }
+      return polys;
+    }
+
+    function makeRoughContourPolys(hole, profile) {
+      const polys = [];
+      const steps = profile.extraRoughContours || 0;
+      for (let i = 0; i < steps; i++) {
+        const z0 = lerp(0, hole.lengthYards, i / steps);
+        const z1 = lerp(0, hole.lengthYards, (i + 1) / steps);
+        const a = pointAt(hole, z0);
+        const b = pointAt(hole, z1);
+        const na = normalAt(hole, z0);
+        const nb = normalAt(hole, z1);
+        const side = i % 4 < 2 ? -1 : 1;
+        const lane = 1 + (i % 5);
+        const inner = a.fairwayWidth * 0.55 + lane * 5;
+        const outer = inner + 3 + (i % 4);
+        const innerB = b.fairwayWidth * 0.55 + lane * 5;
+        const outerB = innerB + 3 + ((i + 1) % 4);
+        const pts = [
+          { x: a.x + na.x * side * inner, z: a.z + na.z * side * inner, elev: a.elev },
+          { x: a.x + na.x * side * outer, z: a.z + na.z * side * outer, elev: a.elev },
+          { x: b.x + nb.x * side * outerB, z: b.z + nb.z * side * outerB, elev: b.elev },
+          { x: b.x + nb.x * side * innerB, z: b.z + nb.z * side * innerB, elev: b.elev }
+        ];
+        polys.push(poly("rough", pts, "rough_contour_" + i, 8 + i));
+      }
+      return polys;
+    }
+
+    function poly(type, points, id, priority) {
+      const zAvg = points.reduce((sum, p) => sum + p.z, 0) / points.length;
+      return {
+        id,
+        type,
+        priority,
+        zAvg,
+        points: points.map(p => ({
+          x: round1(p.x),
+          z: round1(p.z),
+          elev: round1(p.elev || 0)
+        }))
+      };
+    }
+
+    function round1(value) {
+      return Math.round(value * 10) / 10;
+    }
+
+    function polygonFromFeature(feature, profile, hole) {
+      const type = feature.type;
+      let points;
+      if (feature.shape === "ellipse") {
+        const near = feature.z < hole.lengthYards * 0.58;
+        const segments = near ? profile.ellipseNear : profile.ellipseFar;
+        points = ellipsePoints(feature, segments);
+      } else {
+        points = feature.points.map(p => ({ ...p, elev: feature.elev || 0 }));
+      }
+      return poly(type, points, type + "_" + feature.z + "_" + feature.x, feature.importance || 1);
+    }
+
+    function greenPolys(hole, profile) {
+      const green = polygonFromFeature({ type: "green", shape: "ellipse", ...hole.green, importance: 10 }, profile, hole);
+      const apron = {
+        type: "fairway",
+        shape: "ellipse",
+        x: hole.green.x,
+        z: hole.green.z - hole.green.rz * 0.5,
+        rx: hole.green.rx + 10,
+        rz: hole.green.rz + 12,
+        elev: hole.green.elev,
+        importance: 8
+      };
+      return [polygonFromFeature(apron, { ...profile, ellipseNear: 10, ellipseFar: 8 }, hole), green];
+    }
+
+    function makeBasePoly(hole) {
+      const margin = Math.max(95, hole.lengthYards * 0.22);
+      return poly("base", [
+        { x: -margin, z: 0, elev: pointAt(hole, 0).elev },
+        { x: margin, z: 0, elev: pointAt(hole, 0).elev },
+        { x: margin, z: hole.lengthYards + 34, elev: pointAt(hole, hole.lengthYards).elev },
+        { x: -margin, z: hole.lengthYards + 34, elev: pointAt(hole, hole.lengthYards).elev }
+      ], "rough_base", 0);
+    }
+
+    function enforceBudget(polys, target) {
+      if (polys.length <= target) return polys;
+      const essential = new Set(["base", "fairway", "green", "water", "bunker"]);
+      let kept = polys.filter(p => essential.has(p.type));
+      let optional = polys.filter(p => !essential.has(p.type))
+        .sort((a, b) => b.priority - a.priority || b.zAvg - a.zAvg);
+
+      while (kept.length + optional.length > target && optional.length) {
+        optional.pop();
+      }
+
+      kept = kept.concat(optional);
+      if (kept.length <= target) return kept;
+
+      const removable = kept
+        .map((p, index) => ({ p, index }))
+        .filter(item => item.p.type === "bunker" || item.p.type === "rough")
+        .sort((a, b) => a.p.priority - b.p.priority || b.p.zAvg - a.p.zAvg);
+      const remove = new Set();
+      for (const item of removable) {
+        if (kept.length - remove.size <= target) break;
+        remove.add(item.index);
+      }
+      return kept.filter((_, index) => !remove.has(index));
+    }
+
+    function sortForPainter(polys) {
+      return [...polys].sort((a, b) => {
+        if (a.type === "base" && b.type !== "base") return -1;
+        if (b.type === "base" && a.type !== "base") return 1;
+        if (a.zAvg !== b.zAvg) return b.zAvg - a.zAvg;
+        const ao = TERRAIN[a.type].order;
+        const bo = TERRAIN[b.type].order;
+        return ao - bo || a.id.localeCompare(b.id);
+      });
+    }
+
+    function generate(hole, budget) {
+      syncFeatureElevations(hole);
+      const profile = budgetProfiles[budget];
+      const hazardCandidates = hole.hazards
+        .filter(h => profile.includeRough || h.type !== "rough")
+        .sort((a, b) => (b.importance || 0) - (a.importance || 0))
+        .slice(0, profile.maxHazards);
+
+      let polys = [makeBasePoly(hole)];
+      polys = polys.concat(makeFairwayPolys(hole, profile));
+      polys = polys.concat(makeFairwayDetailPolys(hole, profile));
+      polys = polys.concat(makeRoughContourPolys(hole, profile));
+      polys = polys.concat(greenPolys(hole, profile));
+      polys = polys.concat(hazardCandidates.map(h => polygonFromFeature(h, profile, hole)));
+      polys = enforceBudget(polys, budget);
+      polys = sortForPainter(polys);
+      return {
+        model: hole,
+        budget,
+        profile,
+        polygons: polys,
+        counts: counts(polys)
+      };
+    }
+
+    function counts(polys) {
+      const result = { total: polys.length, base: 0, rough: 0, fairway: 0, green: 0, water: 0, bunker: 0 };
+      for (const p of polys) result[p.type] = (result[p.type] || 0) + 1;
+      return result;
+    }
+
+    function elevationRange(hole) {
+      const values = hole.centerline.map(s => s.elev);
+      values.push(hole.green.elev || 0);
+      for (const h of hole.hazards) values.push(h.elev || 0);
+      return {
+        min: Math.min(-8, Math.floor(Math.min(...values))),
+        max: Math.max(16, Math.ceil(Math.max(...values)))
+      };
+    }
+
+    function elevationColor(hole, elev) {
+      const range = elevationRange(hole);
+      const t = (elev - range.min) / Math.max(1, range.max - range.min);
+      const lo = [28, 75, 42];
+      const hi = [176, 224, 120];
+      const rgb = lo.map((v, i) => Math.round(lerp(v, hi[i], t)));
+      return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+    }
+
+    function worldBounds(hole) {
+      const xs = [];
+      const zs = [0, hole.lengthYards];
+      for (const s of hole.centerline) {
+        xs.push(s.x - s.fairwayWidth, s.x + s.fairwayWidth);
+        zs.push(s.z);
+      }
+      xs.push(hole.green.x - hole.green.rx - 30, hole.green.x + hole.green.rx + 30);
+      for (const h of hole.hazards) {
+        if (h.shape === "ellipse") {
+          xs.push(h.x - h.rx, h.x + h.rx);
+          zs.push(h.z - h.rz, h.z + h.rz);
+        } else {
+          for (const p of h.points) {
+            xs.push(p.x);
+            zs.push(p.z);
+          }
+        }
+      }
+      return {
+        minX: Math.min(...xs) - 20,
+        maxX: Math.max(...xs) + 20,
+        minZ: Math.min(...zs) - 10,
+        maxZ: Math.max(...zs) + 25
+      };
+    }
+
+    function topMap(bounds, canvas) {
+      const pad = 34;
+      const w = canvas.width - pad * 2;
+      const h = canvas.height - pad * 2;
+      const sx = w / (bounds.maxX - bounds.minX);
+      const sz = h / (bounds.maxZ - bounds.minZ);
+      const scale = Math.min(sx, sz);
+      const usedW = (bounds.maxX - bounds.minX) * scale;
+      const usedH = (bounds.maxZ - bounds.minZ) * scale;
+      const ox = (canvas.width - usedW) * 0.5;
+      const oy = (canvas.height - usedH) * 0.5;
+      return p => ({
+        x: ox + (p.x - bounds.minX) * scale,
+        y: oy + (bounds.maxZ - p.z) * scale
+      });
+    }
+
+    function projectPoint(p, hole, camera) {
+      const cameraZ = hole.cameraZ || -12;
+      const z = Math.max(3, p.z - cameraZ);
+      const y = camera.horizon + camera.depth / (z + camera.zoff) - (p.elev || 0) * camera.elevScale;
+      const x = 160 + (p.x + camera.centerShift) * camera.focal / (z + camera.zoff);
+      return { x: clamp(x, -80, 400), y: clamp(y, -30, 230) };
+    }
+
+    function drawPolyPath(ctx, points, map, fill, stroke, pattern) {
+      if (!points.length) return;
+      ctx.beginPath();
+      const first = map(points[0]);
+      ctx.moveTo(first.x, first.y);
+      for (let i = 1; i < points.length; i++) {
+        const p = map(points[i]);
+        ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+      if (pattern) {
+        ctx.fillStyle = pattern;
+      } else {
+        ctx.fillStyle = fill;
+      }
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    function makePattern(ctx, type) {
+      const p = document.createElement("canvas");
+      p.width = 8;
+      p.height = 8;
+      const c = p.getContext("2d");
+      c.fillStyle = "#071007";
+      c.fillRect(0, 0, 8, 8);
+      c.fillStyle = "#9cef83";
+      if (type === "base" || type === "rough") {
+        for (let i = 0; i < 8; i += 2) c.fillRect(i, 0, 1, 8);
+      } else if (type === "fairway") {
+        for (let y = 0; y < 8; y += 2) c.fillRect(0, y, 8, 1);
+      } else if (type === "green") {
+        c.fillRect(0, 0, 8, 8);
+      } else if (type === "water") {
+        for (let y = 0; y < 8; y += 3) c.fillRect(0, y, 8, 1);
+      } else if (type === "bunker") {
+        c.fillRect(1, 1, 2, 2);
+        c.fillRect(5, 4, 2, 2);
+      }
+      return ctx.createPattern(p, "repeat");
+    }
+
+    function drawTopdown(result) {
+      const hole = result.model;
+      const bounds = worldBounds(hole);
+      const map = topMap(bounds, els.topdown);
+      ctxTop.clearRect(0, 0, els.topdown.width, els.topdown.height);
+      ctxTop.fillStyle = "#122016";
+      ctxTop.fillRect(0, 0, els.topdown.width, els.topdown.height);
+
+      if (state.grid) {
+        ctxTop.strokeStyle = "#2d3c2b";
+        ctxTop.lineWidth = 1;
+        ctxTop.font = "12px monospace";
+        ctxTop.fillStyle = "#7d8e77";
+        for (let z = 0; z <= hole.lengthYards + 50; z += 50) {
+          const a = map({ x: bounds.minX, z });
+          const b = map({ x: bounds.maxX, z });
+          ctxTop.beginPath();
+          ctxTop.moveTo(a.x, a.y);
+          ctxTop.lineTo(b.x, b.y);
+          ctxTop.stroke();
+          ctxTop.fillText(String(z), 8, a.y - 3);
+        }
+      }
+
+      for (const p of result.polygons) {
+        const avgElev = p.points.reduce((sum, pt) => sum + pt.elev, 0) / p.points.length;
+        const fill = p.type === "fairway" || p.type === "green" || p.type === "base"
+          ? elevationColor(hole, avgElev)
+          : TERRAIN[p.type].color;
+        drawPolyPath(ctxTop, p.points, map, fill, state.outlines ? "#101510" : null);
+      }
+
+      ctxTop.strokeStyle = "#f0f7eb";
+      ctxTop.lineWidth = 2;
+      ctxTop.beginPath();
+      hole.centerline.forEach((s, i) => {
+        const p = map(s);
+        if (i === 0) ctxTop.moveTo(p.x, p.y);
+        else ctxTop.lineTo(p.x, p.y);
+      });
+      ctxTop.stroke();
+
+      ctxTop.fillStyle = "#f0f7eb";
+      ctxTop.font = "12px monospace";
+      for (const s of hole.centerline) {
+        const p = map(s);
+        ctxTop.beginPath();
+        ctxTop.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctxTop.fill();
+        ctxTop.fillText(`${s.elev}y`, p.x + 6, p.y - 6);
+      }
+    }
+
+    function drawPerspective(result) {
+      const hole = result.model;
+      const camera = cameras[state.cameraIndex];
+      const map = p => projectPoint(p, hole, camera);
+      const patterns = {};
+      Object.keys(TERRAIN).forEach(type => patterns[type] = makePattern(ctxPersp, type));
+
+      ctxPersp.imageSmoothingEnabled = false;
+      ctxPersp.clearRect(0, 0, 320, 200);
+      ctxPersp.fillStyle = "#050905";
+      ctxPersp.fillRect(0, 0, 320, 200);
+      ctxPersp.fillStyle = "#071007";
+      ctxPersp.fillRect(0, camera.horizon, 320, 200 - camera.horizon);
+      ctxPersp.strokeStyle = "#9cef83";
+      ctxPersp.beginPath();
+      ctxPersp.moveTo(0, camera.horizon + 0.5);
+      ctxPersp.lineTo(320, camera.horizon + 0.5);
+      ctxPersp.stroke();
+
+      if (state.grid) {
+        ctxPersp.strokeStyle = "rgba(156,239,131,0.2)";
+        for (let z = 50; z <= hole.lengthYards; z += 50) {
+          const a = projectPoint({ x: -120, z, elev: 0 }, hole, camera);
+          const b = projectPoint({ x: 120, z, elev: 0 }, hole, camera);
+          ctxPersp.beginPath();
+          ctxPersp.moveTo(a.x, a.y);
+          ctxPersp.lineTo(b.x, b.y);
+          ctxPersp.stroke();
+        }
+      }
+
+      for (const p of result.polygons) {
+        drawPolyPath(ctxPersp, p.points, map, "#9cef83", state.outlines ? "#dfffd6" : null, patterns[p.type]);
+      }
+
+      const g = projectPoint({ x: hole.green.x, z: hole.green.z, elev: hole.green.elev }, hole, camera);
+      ctxPersp.strokeStyle = "#f5fff0";
+      ctxPersp.beginPath();
+      ctxPersp.moveTo(g.x, g.y);
+      ctxPersp.lineTo(g.x, g.y - 12);
+      ctxPersp.lineTo(g.x + 10, g.y - 9);
+      ctxPersp.lineTo(g.x, g.y - 6);
+      ctxPersp.stroke();
+    }
+
+    function renderElevationEditor(hole) {
+      els.elevationEditor.innerHTML = hole.centerline.map((station, index) => `
+        <div class="elev-row">
+          <span>${Math.round(station.z)}y</span>
+          <input type="range" min="-8" max="24" step="1" value="${station.elev}" data-elev-index="${index}">
+          <input type="number" min="-8" max="24" step="1" value="${station.elev}" data-elev-number="${index}" aria-label="Elevation at ${Math.round(station.z)} yards">
+        </div>
+      `).join("");
+    }
+
+    function drawElevationProfile(hole) {
+      syncFeatureElevations(hole);
+      const range = elevationRange(hole);
+      const pad = 18;
+      const w = els.elevationProfile.width - pad * 2;
+      const h = els.elevationProfile.height - pad * 2;
+      const map = station => ({
+        x: pad + station.z / hole.lengthYards * w,
+        y: pad + (range.max - station.elev) / Math.max(1, range.max - range.min) * h
+      });
+
+      ctxElev.clearRect(0, 0, els.elevationProfile.width, els.elevationProfile.height);
+      ctxElev.fillStyle = "#101810";
+      ctxElev.fillRect(0, 0, els.elevationProfile.width, els.elevationProfile.height);
+      ctxElev.strokeStyle = "#2d3c2b";
+      ctxElev.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad + (i / 4) * h;
+        ctxElev.beginPath();
+        ctxElev.moveTo(pad, y);
+        ctxElev.lineTo(pad + w, y);
+        ctxElev.stroke();
+      }
+
+      ctxElev.strokeStyle = "#9cef83";
+      ctxElev.lineWidth = 2;
+      ctxElev.beginPath();
+      hole.centerline.forEach((station, index) => {
+        const p = map(station);
+        if (index === 0) ctxElev.moveTo(p.x, p.y);
+        else ctxElev.lineTo(p.x, p.y);
+      });
+      ctxElev.stroke();
+
+      for (const station of hole.centerline) {
+        const p = map(station);
+        ctxElev.fillStyle = "#f0f7eb";
+        ctxElev.fillRect(p.x - 2, p.y - 2, 4, 4);
+      }
+
+      ctxElev.fillStyle = "#aab6a4";
+      ctxElev.font = "10px monospace";
+      ctxElev.fillText(`${range.max}y`, 2, pad + 4);
+      ctxElev.fillText(`${range.min}y`, 2, pad + h);
+    }
+
+    function applyElevationPreset(name) {
+      const hole = holes[state.holeIndex];
+      const stations = hole.centerline;
+      const last = stations.length - 1;
+      stations.forEach((station, index) => {
+        const t = last === 0 ? 0 : index / last;
+        if (name === "flat") {
+          station.elev = 0;
+        } else if (name === "uphill") {
+          station.elev = Math.round(lerp(0, 14, t));
+        } else if (name === "valley") {
+          station.elev = Math.round(10 - Math.sin(t * Math.PI) * 14);
+        } else if (name === "rolling") {
+          station.elev = Math.round(lerp(0, 8, t) + Math.sin(t * Math.PI * 2.5) * 5);
+        }
+      });
+      syncFeatureElevations(hole);
+      render();
+    }
+
+    function randomCenterline(par, lengthYards) {
+      const stationCount = par === 3 ? randInt(4, 5) : randInt(5, 6);
+      const dogleg = par === 3 ? rand(-16, 16) : rand(-45, 45);
+      const drift = rand(-18, 18);
+      const endX = clamp(dogleg + drift * 0.45, -55, 55);
+      const startWidth = par === 3 ? rand(22, 30) : rand(34, 44);
+      const midWidth = par === 3 ? rand(22, 32) : rand(30, 42);
+      const elevationStyle = pick(["flat", "uphill", "valley", "rolling", "downhill"]);
+      const stations = [];
+
+      for (let i = 0; i < stationCount; i++) {
+        const t = i / (stationCount - 1);
+        const curve = Math.sin(t * Math.PI);
+        const reverse = Math.sin(t * Math.PI * 2) * rand(-9, 9);
+        const x = i === stationCount - 1
+          ? endX
+          : dogleg * curve + drift * t + reverse;
+        let elev;
+        if (elevationStyle === "flat") elev = rand(-1, 3);
+        else if (elevationStyle === "uphill") elev = lerp(0, rand(7, 16), t) + Math.sin(t * Math.PI * 2) * rand(-2, 2);
+        else if (elevationStyle === "downhill") elev = lerp(rand(7, 14), rand(-4, 3), t) + Math.sin(t * Math.PI * 2) * rand(-2, 2);
+        else if (elevationStyle === "valley") elev = rand(6, 12) - Math.sin(t * Math.PI) * rand(8, 16);
+        else elev = lerp(0, rand(4, 10), t) + Math.sin(t * Math.PI * rand(2, 3.2)) * rand(3, 7);
+
+        stations.push({
+          z: Math.round(lengthYards * t),
+          x: round1(clamp(x, -60, 60)),
+          elev: Math.round(clamp(elev, -8, 24)),
+          fairwayWidth: i === stationCount - 1 ? 0 : Math.round(lerp(startWidth, midWidth, Math.sin(t * Math.PI)))
+        });
+      }
+
+      stations[0].z = 0;
+      stations[0].x = 0;
+      stations[stationCount - 1].z = lengthYards;
+      stations[stationCount - 1].fairwayWidth = 0;
+      return stations;
+    }
+
+    function randomHazards(par, lengthYards, green, centerline) {
+      const hazards = [];
+      const waterCount = Math.random() < (par === 3 ? 0.75 : 0.55) ? 1 : 0;
+      const bunkerCount = randInt(par === 3 ? 2 : 3, par === 5 ? 5 : 4);
+      const roughCount = Math.random() < 0.55 ? 1 : 0;
+      const tempHole = { lengthYards, centerline, green, hazards: [] };
+
+      for (let i = 0; i < waterCount; i++) {
+        const z = par === 3 ? rand(lengthYards * 0.28, lengthYards * 0.68) : rand(lengthYards * 0.25, lengthYards * 0.58);
+        const c = pointAt(tempHole, z);
+        const side = pick([-1, 1]);
+        if (Math.random() < 0.45) {
+          hazards.push({
+            type: "water",
+            shape: "polygon",
+            points: [
+              { x: round1(c.x - rand(76, 112)), z: round1(z - rand(10, 24)) },
+              { x: round1(c.x + rand(30, 76)), z: round1(z + rand(0, 16)) },
+              { x: round1(c.x + rand(22, 86)), z: round1(z + rand(24, 42)) },
+              { x: round1(c.x - rand(82, 118)), z: round1(z + rand(18, 46)) }
+            ],
+            importance: 10
+          });
+        } else {
+          hazards.push({
+            type: "water",
+            shape: "ellipse",
+            x: round1(c.x + side * rand(26, 58)),
+            z: round1(z),
+            rx: Math.round(rand(30, 58)),
+            rz: Math.round(rand(14, 28)),
+            importance: 10
+          });
+        }
+      }
+
+      for (let i = 0; i < bunkerCount; i++) {
+        const nearGreen = i < Math.ceil(bunkerCount * 0.6);
+        const z = nearGreen ? rand(lengthYards * 0.76, lengthYards * 0.98) : rand(lengthYards * 0.28, lengthYards * 0.7);
+        const c = pointAt(tempHole, z);
+        const side = pick([-1, 1]);
+        hazards.push({
+          type: "bunker",
+          shape: "ellipse",
+          x: round1(c.x + side * rand(18, nearGreen ? 38 : 52)),
+          z: round1(z),
+          rx: Math.round(rand(10, nearGreen ? 18 : 22)),
+          rz: Math.round(rand(6, nearGreen ? 11 : 13)),
+          importance: nearGreen ? randInt(7, 9) : randInt(4, 7)
+        });
+      }
+
+      for (let i = 0; i < roughCount; i++) {
+        const z = rand(lengthYards * 0.35, lengthYards * 0.78);
+        const c = pointAt(tempHole, z);
+        const side = pick([-1, 1]);
+        hazards.push({
+          type: "rough",
+          shape: "ellipse",
+          x: round1(c.x + side * rand(38, 72)),
+          z: round1(z),
+          rx: Math.round(rand(18, 34)),
+          rz: Math.round(rand(22, 44)),
+          importance: randInt(2, 4)
+        });
+      }
+
+      hazards.forEach(h => {
+        const z = featureZ(h);
+        h.elev = round1(pointAt(tempHole, z).elev + (h.type === "water" ? -1.5 : h.type === "bunker" ? -0.5 : 0));
+      });
+
+      return hazards;
+    }
+
+    function makeRandomHole() {
+      const par = pick([3, 4, 4, 4, 5]);
+      const lengthYards = par === 3 ? randInt(145, 220) : par === 4 ? randInt(330, 455) : randInt(470, 560);
+      const centerline = randomCenterline(par, lengthYards);
+      const end = centerline[centerline.length - 1];
+      const green = {
+        z: lengthYards,
+        x: round1(end.x + rand(-8, 8)),
+        rx: Math.round(rand(par === 3 ? 19 : 21, par === 5 ? 28 : 25)),
+        rz: Math.round(rand(15, 21)),
+        elev: end.elev
+      };
+      const idSuffix = `${Math.floor(Date.now() % 100000).toString().padStart(5, "0")}_${randomHoleSerial++}`;
+      const hole = {
+        id: `random-hole-${idSuffix}`,
+        name: `Random ${par === 3 ? "Par 3" : par === 5 ? "Par 5" : "Par 4"} ${idSuffix}`,
+        par,
+        lengthYards,
+        cameraZ: par === 3 ? -6 : par === 5 ? -16 : -12,
+        centerline,
+        green,
+        hazards: []
+      };
+      hole.hazards = randomHazards(par, lengthYards, green, centerline);
+      syncHoleFeatureOffsets(hole);
+      return hole;
+    }
+
+    function rebuildHoleSelect() {
+      els.holeSelect.innerHTML = "";
+      holes.forEach((hole, index) => {
+        const option = document.createElement("option");
+        option.value = String(index);
+        option.textContent = hole.name;
+        els.holeSelect.appendChild(option);
+      });
+      els.holeSelect.value = String(state.holeIndex);
+    }
+
+    function addRandomHole() {
+      const hole = makeRandomHole();
+      holes.push(hole);
+      state.holeIndex = holes.length - 1;
+      rebuildHoleSelect();
+      render();
+    }
+
+    function updateStationElevation(index, value) {
+      const hole = holes[state.holeIndex];
+      const station = hole.centerline[index];
+      if (!station) return;
+      station.elev = clamp(Math.round(Number(value) || 0), -8, 24);
+      syncFeatureElevations(hole);
+      render();
+    }
+
+    function updateStats(result) {
+      const c = result.counts;
+      const keys = ["total", "fairway", "green", "water", "bunker", "rough"];
+      els.stats.innerHTML = keys.map(key => {
+        const cls = key === "total" && c.total > state.budget ? "over" : key === "total" && c.total > state.budget * 0.9 ? "near" : "";
+        return `<div class="stat"><strong class="${cls}">${c[key] || 0}</strong><span>${key}</span></div>`;
+      }).join("");
+      const remaining = state.budget - c.total;
+      els.budgetNote.textContent = remaining >= 0
+        ? `${remaining} polygons remain under the ${state.budget} polygon target.`
+        : `${Math.abs(remaining)} polygons over budget; optional rough/bunker detail should be reduced.`;
+      els.budgetNote.className = remaining < 0 ? "notice over" : "notice";
+    }
+
+    function updateLegend() {
+      els.legend.innerHTML = Object.keys(TERRAIN).map(type => {
+        return `<div class="legend-row"><span class="swatch" style="background:${TERRAIN[type].color}"></span>${TERRAIN[type].label}</div>`;
+      }).join("");
+    }
+
+    function cIdent(text) {
+      return text.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "").toLowerCase();
+    }
+
+    function toFixedYard(value) {
+      return Math.round(value * 16);
+    }
+
+    function makeC(result) {
+      const ident = cIdent(result.model.id);
+      const terrainIds = { base: 0, rough: 1, fairway: 2, green: 3, water: 4, bunker: 5 };
+      const lines = [];
+      lines.push("/* Generated by src/tools/course_model_editor/");
+      lines.push(" * Coordinates are signed 12.4 fixed-point yards: x lateral, z down-hole, elev height.");
+      lines.push(" * Draw order is far-to-near painter order for standard-hires probes.");
+      lines.push(" */");
+      lines.push("");
+      lines.push("typedef struct CoursePoint12_4 { int x; int z; int elev; } CoursePoint12_4;");
+      lines.push("typedef struct CoursePoly { unsigned char terrain; unsigned char count; CoursePoint12_4 p[18]; } CoursePoly;");
+      lines.push("");
+      lines.push(`#define ${ident.toUpperCase()}_POLY_COUNT ${result.polygons.length}`);
+      lines.push(`static const CoursePoly ${ident}_polys[${result.polygons.length}] = {`);
+      for (const p of result.polygons) {
+        const pts = p.points.map(pt => `{ ${toFixedYard(pt.x)}, ${toFixedYard(pt.z)}, ${toFixedYard(pt.elev)} }`).join(", ");
+        lines.push(`    { ${terrainIds[p.type]}, ${p.points.length}, { ${pts} } }, /* ${p.type} ${p.id} */`);
+      }
+      lines.push("};");
+      return lines.join("\n");
+    }
+
+    function render() {
+      const hole = holes[state.holeIndex];
+      const result = generate(hole, state.budget);
+      renderElevationEditor(hole);
+      drawElevationProfile(hole);
+      drawTopdown(result);
+      drawPerspective(result);
+      updateStats(result);
+      els.holeMeta.textContent = `par ${hole.par}, ${hole.lengthYards} yd`;
+      els.jsonOut.value = JSON.stringify(result, null, 2);
+      els.cOut.value = makeC(result);
+
+      for (const button of els.budgetButtons.querySelectorAll("button")) {
+        button.classList.toggle("active", Number(button.dataset.budget) === state.budget);
+      }
+      els.wireToggle.classList.toggle("active", state.outlines);
+      els.gridToggle.classList.toggle("active", state.grid);
+    }
+
+    function download(name, text, type) {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+    }
+
+    function init() {
+      els.holeSelect.addEventListener("change", () => {
+        state.holeIndex = Number(els.holeSelect.value);
+        render();
+      });
+      els.randomHole.addEventListener("click", addRandomHole);
+      els.elevationEditor.addEventListener("input", event => {
+        const range = event.target.closest("[data-elev-index]");
+        const number = event.target.closest("[data-elev-number]");
+        if (range) updateStationElevation(Number(range.dataset.elevIndex), range.value);
+        if (number) updateStationElevation(Number(number.dataset.elevNumber), number.value);
+      });
+      els.cameraSelect.addEventListener("change", () => {
+        state.cameraIndex = Number(els.cameraSelect.value);
+        render();
+      });
+      document.addEventListener("click", event => {
+        const button = event.target.closest("[data-elev-preset]");
+        if (button) applyElevationPreset(button.dataset.elevPreset);
+      });
+      els.budgetButtons.addEventListener("click", event => {
+        const button = event.target.closest("button[data-budget]");
+        if (!button) return;
+        state.budget = Number(button.dataset.budget);
+        render();
+      });
+      els.wireToggle.addEventListener("click", () => {
+        state.outlines = !state.outlines;
+        render();
+      });
+      els.gridToggle.addEventListener("click", () => {
+        state.grid = !state.grid;
+        render();
+      });
+      document.getElementById("copyJson").addEventListener("click", () => copyText(els.jsonOut.value));
+      document.getElementById("copyC").addEventListener("click", () => copyText(els.cOut.value));
+      document.getElementById("downloadJson").addEventListener("click", () => {
+        download(`${holes[state.holeIndex].id}_${state.budget}.json`, els.jsonOut.value, "application/json");
+      });
+      document.getElementById("downloadC").addEventListener("click", () => {
+        download(`${holes[state.holeIndex].id}_${state.budget}.h`, els.cOut.value, "text/plain");
+      });
+
+      initializeElevationOffsets();
+      rebuildHoleSelect();
+      updateLegend();
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>

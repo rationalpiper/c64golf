@@ -14,6 +14,7 @@ Near-term AFLI diagnostics should add a host-side VICE screenshot analyzer. It s
 ## What We Know Now
 
 - Oscar64 v1.32.271 is available locally at `.tools/oscar64/oscar64/bin/oscar64.exe`.
+- NTSC is the primary target for v1. The standard-hires ground renderer is expected to work on both NTSC and PAL because it is not raster-timed, but timing probes must stop treating PAL frame counts as the only unit. Future performance probes should display raw CIA ticks and elapsed milliseconds/seconds, with PAL and NTSC frame estimates shown separately when useful. Raster-timed features such as AFLI, split-screen sky/horizon bands, stable raster IRQs, and badline-sensitive effects require separate PAL and NTSC validation before becoming gameplay dependencies.
 - Current proof programs compile successfully into `build/`:
   - `hello_test.prg`
   - `polygon_test.prg`
@@ -60,6 +61,10 @@ Near-term AFLI diagnostics should add a host-side VICE screenshot analyzer. It s
   - `afli_d011_phase_blocks_probe.prg`
   - `afli_d011_phase_color_rows_probe.prg`
   - `afli_d011_d012sync_probe.prg`
+  - `multi_hole_standard_hires_probe.prg`
+  - `standard_hires_detail_timing_probe.prg`
+  - `standard_hires_perspective_refinement_probe.prg`
+  - `standard_hires_golfer_scale_probe.prg`
 - `C:\Users\marco\Desktop\C64u-Projects\c64uos-simplified` is useful prior art. Its current version is Oscar64-based and does not depend on GEOS at runtime.
 - In that project, `src/geos.h` and `src/geos_shim.c` provide no-op compatibility wrappers, while `src/helper_reu_spool.c` performs direct REU register access at `$DF00-$DF0A`.
 - The known-good REU command pattern is:
@@ -370,10 +375,33 @@ Current direction: pause AFLI gameplay scaling. AFLI remains possible for static
 
 **Current non-AFLI test:**
 - `polygon_budget_turbo_probe.prg` measures standard-hires Oscar64 polygon-fill redraw time for 10, 25, 50, and 100 terrain-like quads at normal speed and with `$D031=15`.
-- It uses CIA timers, not raster IRQ timing, and prints elapsed frame estimates after the benchmark.
+- It uses CIA timers, not raster IRQ timing, and prints elapsed frame estimates after the benchmark. Existing frame estimates used a PAL divisor, so treat them as historical labels rather than a PAL design requirement. The next timing probe should show raw ticks, elapsed time, and PAL/NTSC frame estimates separately.
 - VICE smoke-tested successfully and produced a readable table. In VICE, normal and turbo columns match because x64sc does not emulate the C64U `$D031` turbo speedup.
-- Hardware pass criteria: PRG displays a readable table, returns to 1MHz for display, and the turbo column shows a meaningful reduction in frame count on real C64U hardware.
-- Immediate next action: run `build/polygon_budget_turbo_probe.prg` on real C64U hardware with `Turbo Control: U64 Turbo Registers`, then record the displayed 10/25/50/100 polygon 1MHz and turbo frame counts. Use those values to set the polygon count for the first rich standard-hires course-model probe.
+- Hardware result: PASS. With `Turbo Control: U64 Turbo Registers`, the displayed 10/25/50/100 polygon frame estimates were `13/25/45/85` at 1MHz and `0/0/1/1` with `$D031=15` turbo.
+- `standard_hires_course_model_probe.prg` hardware result: PASS. User reported the richer standard-hires-only course model worked on real C64U hardware.
+- `multi_hole_standard_hires_probe.prg` build result: COMPLETE. The probe stays in standard hires only and uses four key-cycled variants: dogleg left, dogleg right with water carry, bunker-heavy approach, and shifted green/approach target. It uses the same `$4000` screen / `$6000` bitmap layout and a `$D031=15` turbo-wrapped render pass as the prior standard-hires course model work.
+- `multi_hole_standard_hires_probe.prg` hardware result: PASS. User reported all four key-cycled standard-hires hole variants worked on real C64U hardware. The upper-left signature-like line and small vertical rectangle were confirmed as the intentional variant marker drawn into the bitmap, not a display artifact.
+- `standard_hires_detail_timing_probe.prg` hardware result: PASS. For 50/75/100 polygons, real C64U hardware displayed `66/98/130` frames at 1MHz and `1/2/2` frames with `$D031=15` turbo. The first `getch()` and `getchx()` builds did not accept keypresses after the table, but the raw keyboard-matrix polling rebuild worked: pressing a key after the results screen entered visual mode, and subsequent keypresses cycled the three visual detail levels.
+- Input lesson: after a probe borrows CIA timers for measurement, prefer direct keyboard-matrix polling for any post-benchmark hardware input instead of relying on conio/KERNAL keyboard state.
+- `standard_hires_perspective_refinement_probe.prg` initial hardware result: PASS / CAMERA TUNING UPDATED. User reported the perspective refinement appeared to work, then requested a slight Leaderboard-like camera adjustment: lower the horizon to reserve more sky/horizon-zone height for the planned screen-zone strategy. Rebuilt the probe with lower-horizon perspective tunings.
+- `standard_hires_golfer_scale_probe.prg` build/deploy result: COMPLETE. This starts from the lower-horizon perspective scene and adds a simple three-hardware-sprite golfer placeholder at foreground scale. It is a scale/composition check only: no REU, AFLI, split-screen, tree stamps, animation, or sprite phase logic. The PRG was copied to the USB drive for hardware testing.
+- Host course-model preview result: COMPLETE. `src/tools/course_model_editor/` now contains a standalone browser preview/generator. It uses compact hole JSON in yards (`x` lateral, `z` down-hole distance, `elev` height), four hardcoded examples, constrained random sample-hole generation, editable centerline elevation stations, flat/uphill/valley/rolling elevation presets, top-down and C64-style perspective views, generated fairway/green/water/bunker/rough/base polygons, terrain counts, 50/75/100 polygon budget targets plus high-detail 200/300 redraw-probe targets, and debug JSON plus C/Oscar64-friendly array export. It uses a constrained golf-specific model, not Blender, and deliberately does not add REU, split-screen, AFLI, tree stamps, or golfer animation.
+- Generated-hole probe hardware result: PASS. `src/c64/game/generated_hole_standard_hires_probe.c` renders one high-detail dogleg-left course-model draw list from `src/tools/course_model_editor/` as standard-hires-only course polygons. It uses the existing `$4000` screen / `$6000` bitmap layout, the existing turbo-wrapped Oscar64 bitmap polygon fill path, a `100 / 200 / 300` detail ladder, raw CIA-timer measurements, NTSC elapsed milliseconds/seconds, separate PAL/NTSC frame estimates, and raw keyboard-matrix polling after timing. Build output: `build/generated_hole_standard_hires_probe.prg`. User reported that it worked on real C64U hardware; detailed timing values are still pending. Preserve the validated hardware budget facts: standard-hires polygon rendering is practical on C64U, 50-100 polygons are already safe, detail timing measured `66/98/130` frames at 1MHz and `1/2/2` frames with `$D031=15` turbo for 50/75/100 polygons, and `conio`/`getch` is not trusted after CIA-timer benchmarks.
+- Immediate next action: record the normal `N` timing rows and turbo `T` timing rows for 100/200/300 polygons from `generated_hole_standard_hires_probe.prg`, then use those results to choose the next course-model budget target.
+- Do not implement more generator changes before the timing rows are captured. Decision rule: if 300 polygons is comfortably quick under turbo, target richer once-per-shot redraws around 300 polygons; if 200 is good but 300 is too slow, split budgets into about 100 polygons for fast preview/interaction and about 200 polygons for final redraw; if only 100 is comfortable, keep generation near the validated 50-100 range and improve polygon quality rather than count. After the budget decision, tune high-detail output around meaningful course features: green/apron shape, hazard contours, dogleg-side rough, and per-hole camera presets.
+
+Generated-hole probe pass criteria:
+- The exported hole renders recognizably in standard hires with fairway, green, water, bunker, rough/base, and elevation-influenced projection.
+- The timing table reports raw ticks and elapsed time, not only PAL-derived frame counts.
+- NTSC and PAL frame estimates are shown separately.
+- Keypresses cycle detail/visual modes using raw keyboard-matrix polling.
+- No AFLI, REU, split-screen, tree stamps, or golfer animation are introduced.
+- The result is sufficient to choose between a `50-100` polygon budget, a richer `200-300` once-per-shot redraw budget, or separate fast-preview/rich-redraw budgets.
+
+Post-pass planning criteria:
+- Record the raw timing rows before changing code again.
+- Use timing results to pick one of three generator budget paths: 300-rich, 100/200 split, or 50-100 conservative.
+- Only after that decision, improve generator quality with meaningful high-detail polygons rather than filler density.
 
 **Tests:**
 - Debug or replace the current AFLI raster routine after both `afli_probe.prg` and `afli_probe_asm.prg` produced fast flashing plus a thick scrolling horizontal band.
@@ -496,6 +524,7 @@ Current direction: pause AFLI gameplay scaling. AFLI remains possible for static
 - If Gate 4 is too slow for smooth aiming, sky scrolling can become stepped rather than continuous.
 - If Gate 5 is too slow, reduce stamp count, pre-bake more vegetation into tee-shot/background images, or lower stamp detail.
 - If Gate 6 fails because of turbo/display interaction, constrain turbo use to hidden redraw phases and keep visible interaction at 1MHz.
+- If a raster-timed feature passes on PAL but fails on NTSC, it cannot be required for v1 gameplay unless we explicitly decide to make PAL display mode a user requirement. The current default is not to require that.
 
 ## Hardware Test Log Template
 
