@@ -152,7 +152,7 @@ The first host-preview implementation lives in `src/tools/course_model_editor/in
 
 - Fairways: mostly flat green, with darker dither only for lower/shaded contour areas or close foreground texture.
 - Greens and surrounds: use subtle light/dark patches to clarify crowns, slopes, collection areas, and chipping/putting surface changes.
-- Bunkers and water: dark lip/edge on the shadow side, lighter edge or fill on the sun side when it improves readability.
+- Bunkers and water: dark earth/lip polygons on the camera-far or shadow side, lighter edge or fill on the sun side when it improves readability.
 - Tree shadows: when introduced, draw long soft dithered dark shapes projected away from the sun direction, especially across fairway/rough foreground areas.
 - Generator implication: elevation and object placement should eventually output enough lighting metadata, or enough surface orientation/elevation context, for the renderer to choose shadow/highlight pattern variants consistently.
 
@@ -168,11 +168,11 @@ The first host-preview implementation lives in `src/tools/course_model_editor/in
 | `rough_clump` | green / dark grey | sparse clumps | foreground rough, rough/fairway transition, lie collar |
 | `green_flat` | light green / green | solid | putting surface and close green |
 | `green_slope` | green / light green or dark grey / green | sparse contour overlay | green crowns, bowls, collection areas |
-| `sand_flat` | yellow / brown | solid | bunker body |
-| `sand_lip` | brown / yellow or dark grey / brown | sparse edge/hatch | bunker shadow lip, bowl edge |
+| `sand_flat` | light grey / light grey | solid | current bunker body test: pale dry sand |
+| `sand_lip` | brown / light grey | solid edge | current bunker lip test; deeper bunkers use a wider lip before the light-grey sand begins |
 | `water_flat` | blue / blue | solid | calm water body |
-| `water_shimmer` | light blue / blue | horizontal sparse lines | mid/far water highlights |
-| `water_bank_shadow` | dark grey / blue or blue / dark grey | dark edge band | near bank/drop where water is lower than grass |
+| `water_shimmer` | light blue / blue or cyan / blue | horizontal sparse lines | near/mid water highlights only when the projected water area is large enough |
+| `water_bank_shadow` | brown / blue, black / blue, or dark grey / blue | solid dark edge band | camera-far bank/drop where water is lower than grass, Leaderboard-style water lip |
 | `path_dirt` | orange / brown | sparse or solid | cart path, dirt edge, bridge/feature detail |
 | `deep_shadow` | black / dark grey or black / green | solid/sparse | rare strong shadow under golfer/objects or deep structure gaps |
 
@@ -190,21 +190,21 @@ Apply the system by camera role:
 - Foreground lie/tee box: may use `grass_foreground` plus a narrow `grass_shadow` or `rough_clump` collar to separate tee/lie from fairway.
 - Rough: mostly `rough_flat`, with `rough_clump` only near camera or important boundaries.
 - Green complex: `green_flat` with sparse `green_slope` overlays around crowns, bowls, apron, and chipping/putting surfaces.
-- Water: `water_bank_shadow` on the near/drop edge, `water_flat` in the body, and `water_shimmer` farther away or on sunlit water.
-- Bunkers: `sand_lip` on shadow-side lips and `sand_flat` for the body; avoid noisy sand everywhere.
+- Water: distance-banded semantic layers. Far water should collapse to `water_flat` standard blue only. Mid water can add a brown/black/dark-grey `water_bank_shadow` on the side furthest from the golfer/camera. Near water can use all available water tones: dark earth lip, blue body, plus light-blue/cyan `water_shimmer` highlights.
+- Bunkers: keep the first test simple. Use a brown `sand_lip` on the camera-far or shadow-side edge and a solid light-grey `sand_flat` body. Deeper bunkers should have a visibly wider brown lip before the light-grey sand begins. Avoid yellow/white sand mixes until this basic read is validated.
 
 Do not dither high-contrast pairs unless the feature is intentionally harsh. Green/black and blue/black are reserved for rare deep shadows, not general grass/water darkening. Most "darker green" or "darker blue" should be represented with sparse dark-grey dither or a dark edge band, not a full noisy fill.
 
-**Water and bunker gradation generator rule:** hazards should not be single flat blobs when testing visual color/tone choices. The course-model generator now emits companion tone polygons for each water and bunker hazard:
+**Water and bunker gradation generator rule:** hazards should not be single flat blobs when testing visual color/tone choices. These are semantic shape polygons, not a return to random texture/dither. Detail must reduce with projected screen size so far hazards remain clean silhouettes.
 
-- water body: main `water` polygon
-- water bank/drop: larger `water_shadow` polygon drawn under the body so a dark near-bank/lip remains visible
-- water shimmer/highlight: smaller `water_highlight` inset drawn over the body
-- bunker body: main `bunker` polygon
-- bunker lip: larger `bunker_lip` polygon drawn under the body so a darker rim remains visible
-- bunker interior shadow/detail: smaller `bunker_shadow` inset drawn over the body
+- far water: main `water` polygon only, standard blue
+- mid water: main `water` polygon plus camera-far `water_shadow` / bank-lip strip in brown, black, or dark grey
+- near water: far-bank lip, blue body, and smaller `water_highlight` / shimmer polygons using light blue or cyan
+- far bunker: main `bunker` polygon only, pale light-grey
+- mid/near bunker: larger camera-far `bunker_lip` polygon drawn under the body so a brown rim remains visible
+- deeper bunker: increase the offset/width of the brown lip before the light-grey sand polygon begins
 
-These tone polygons are intended for standard-hires color-gradation testing in the host preview first. The C export assigns terrain IDs `6-9` for these generated tone polygons, but the C64 probe renderer still needs an updated terrain-to-color/pattern table before those extra IDs can be used directly on hardware. Further hazard texture/gradation tuning is paused until the fairway and ground-shape pass is stronger.
+The lip side should be chosen relative to the current camera/export view, not permanently baked into the hole model. For tee-shot views, the visible Leaderboard-like cue is usually the edge of the water or bunker furthest from the golfer. These tone polygons are intended for standard-hires color-gradation testing in the host preview first. The C export assigns terrain IDs `6-9` for these generated tone polygons, but the C64 probe renderer still needs an updated terrain-to-color/pattern table before those extra IDs can be used directly on hardware. Further hazard texture/gradation tuning is paused until the fairway and ground-shape pass is stronger.
 
 **Current texture probe built:** `src/c64/game/standard_hires_texture_tiles_probe.c` builds `build/standard_hires_texture_tiles_probe.prg` and USB `TEXTILES.PRG`. It is a standard-hires-only texture candidate gallery with four key-cycled pages. Each page shows rows for fairway, rough, sand, and water, with five candidate 8x8 masks across each row. The pages vary foreground/background color relationships to test subtle texture, shade/elevation tones, foreground-local detail, and hazard/surface readability while preserving the current constraints: no AFLI, no REU, no split-screen, no tree stamps, no golfer animation, and no generator changes.
 

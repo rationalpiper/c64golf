@@ -34,6 +34,10 @@ sizes in a playable range, and a small set of water, bunker, and rough hazards.
   versions
 - 300/450/600 targets add dense adjacent fairway mesh cells for hardware redraw
   probes; they are geometry-evaluation budgets, not final gameplay art targets
+- the C64 preview/export path now separates model resolution from draw
+  resolution: it keeps the dense fairway model, then builds a projected
+  screen-error draw list that merges subpixel far bands and skips collapsed
+  quads before writing the compact C arrays
 - C64 perspective preview uses the same style of lower-horizon standard-hires
   composition from the current C probes, but now projects through a real
   pinhole camera with camera height, downward pitch, view-space depth, and

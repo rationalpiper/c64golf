@@ -20,14 +20,14 @@ static void print_preview_start_screen(void)
     show_text_screen();
     clrscr();
     textcolor(COLOR_WHITE);
-    print_at(4, 1, "TEE SHOT PREVIEW BUILD 4");
+    print_at(4, 1, "TEE SHOT PREVIEW BUILD 5");
     textcolor(COLOR_CYAN);
     print_at(4, 4, "GENERATED COURSE VIEW");
     textcolor(COLOR_LT_GREY);
     print_at(0, 7, "STANDARD HIRES ONLY");
     print_at(0, 9, "NO AFLI REU SPLIT TREES GOLFER");
     print_at(0, 12, "REAL CAMERA WIREFRAME EXPORT");
-    print_at(0, 15, "KEYS CYCLE 300 / 450 / 600 POLYS");
+    print_at(0, 15, "KEYS CYCLE DECIMATED DRAW LEVELS");
     print_at(0, 20, "PRESS ANY KEY FOR TEE SHOT");
 }
 

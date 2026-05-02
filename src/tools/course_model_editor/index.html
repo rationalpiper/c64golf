@@ -991,26 +991,6 @@
 
     function greenPolys(hole, profile) {
       const green = polygonFromFeature({ type: "green", shape: "ellipse", ...hole.green, importance: 10 }, profile, hole);
-      const greenLow = polygonFromFeature({
-        type: "green_shadow",
-        shape: "ellipse",
-        x: hole.green.x - 3,
-        z: hole.green.z + hole.green.rz * 0.18,
-        rx: hole.green.rx * 0.74,
-        rz: hole.green.rz * 0.52,
-        elev: round1(hole.green.elev - 0.4),
-        importance: 9
-      }, { ...profile, ellipseNear: 8, ellipseFar: 6 }, hole);
-      const greenHigh = polygonFromFeature({
-        type: "green_highlight",
-        shape: "ellipse",
-        x: hole.green.x + 4,
-        z: hole.green.z - hole.green.rz * 0.24,
-        rx: hole.green.rx * 0.56,
-        rz: hole.green.rz * 0.38,
-        elev: round1(hole.green.elev + 0.5),
-        importance: 9
-      }, { ...profile, ellipseNear: 8, ellipseFar: 6 }, hole);
       const apron = {
         type: "fairway",
         shape: "ellipse",
@@ -1021,22 +1001,9 @@
         elev: round1(hole.green.elev - 0.3),
         importance: 8
       };
-      const apronLow = {
-        ...apron,
-        type: "fairway_shadow",
-        x: hole.green.x - 4,
-        z: hole.green.z - hole.green.rz * 0.05,
-        rx: hole.green.rx + 7,
-        rz: hole.green.rz * 0.48,
-        elev: round1(hole.green.elev - 1.1),
-        importance: 9
-      };
       return [
         polygonFromFeature(apron, { ...profile, ellipseNear: 10, ellipseFar: 8 }, hole),
-        polygonFromFeature(apronLow, { ...profile, ellipseNear: 8, ellipseFar: 6 }, hole),
-        green,
-        greenLow,
-        greenHigh
+        green
       ];
     }
 
@@ -1112,6 +1079,85 @@
         polygons: polys,
         counts: counts(polys)
       };
+    }
+
+    function projectedBounds(points, hole, camera) {
+      const projected = points.map(p => projectPoint(p, hole, camera));
+      return {
+        minX: Math.min(...projected.map(p => p.x)),
+        maxX: Math.max(...projected.map(p => p.x)),
+        minY: Math.min(...projected.map(p => p.y)),
+        maxY: Math.max(...projected.map(p => p.y))
+      };
+    }
+
+    function projectedHeight(points, hole, camera) {
+      const b = projectedBounds(points, hole, camera);
+      return Math.max(0, b.maxY - b.minY);
+    }
+
+    function isFairwayMesh(poly) {
+      return poly.type === "fairway" && /^fairway_mesh_\d+_\d+$/.test(poly.id);
+    }
+
+    function projectedSizeAcceptable(poly, hole, camera) {
+      const b = projectedBounds(poly.points, hole, camera);
+      return (b.maxX - b.minX) >= 1 && (b.maxY - b.minY) >= 1;
+    }
+
+    function makeFairwayDrawList(hole, profile, camera) {
+      const polys = [];
+      const steps = profile.fairwaySegments;
+      const baseLanes = profile.fairwayLanes || 1;
+      let i = 0;
+
+      while (i < steps) {
+        const z0 = lerp(0, hole.lengthYards, i / steps);
+        const z1 = lerp(0, hole.lengthYards, (i + 1) / steps);
+        const h = projectedHeight(fairwayBandPoints(hole, z0, z1, -1, 1), hole, camera);
+        let lanes = baseLanes;
+        let maxMerge = 1;
+        let targetHeight = 0;
+
+        if (h < 2) {
+          lanes = 1;
+          maxMerge = 18;
+          targetHeight = 5;
+        } else if (h < 4) {
+          maxMerge = 4;
+          targetHeight = 4;
+        }
+
+        let end = i;
+        if (maxMerge > 1) {
+          while (end + 1 < steps && end - i + 1 < maxMerge) {
+            const startZ = lerp(0, hole.lengthYards, i / steps);
+            const endZ = lerp(0, hole.lengthYards, (end + 2) / steps);
+            const mergedHeight = projectedHeight(fairwayBandPoints(hole, startZ, endZ, -1, 1), hole, camera);
+            if (mergedHeight >= targetHeight) break;
+            end++;
+          }
+        }
+
+        const startZ = lerp(0, hole.lengthYards, i / steps);
+        const endZ = lerp(0, hole.lengthYards, (end + 1) / steps);
+        for (let lane = 0; lane < lanes; lane++) {
+          const left = lerp(-1, 1, lane / lanes);
+          const right = lerp(-1, 1, (lane + 1) / lanes);
+          const p = poly("fairway", fairwayBandPoints(hole, startZ, endZ, left, right), `fairway_draw_${i}_${end}_${lane}`, 40 + i);
+          if (projectedSizeAcceptable(p, hole, camera)) polys.push(p);
+        }
+        i = end + 1;
+      }
+      return polys;
+    }
+
+    function buildScreenErrorDrawList(result, camera) {
+      const hole = result.model;
+      const profile = result.profile;
+      const semantic = result.polygons.filter(p => !isFairwayMesh(p) && projectedSizeAcceptable(p, hole, camera));
+      const fairway = makeFairwayDrawList(hole, profile, camera);
+      return sortForPainter(semantic.concat(fairway));
     }
 
     function counts(polys) {
@@ -1457,7 +1503,8 @@
         }
       }
 
-      for (const p of result.polygons) {
+      const drawPolys = state.outlines ? buildScreenErrorDrawList(result, camera) : result.polygons;
+      for (const p of drawPolys) {
         const avgElev = averageElev(p);
         const fill = ["fairway", "fairway_shadow", "fairway_highlight", "green", "green_shadow", "green_highlight", "base", "rough"].includes(p.type)
           ? elevationColor(hole, avgElev)
@@ -1784,16 +1831,14 @@
 
     function updateStats(result) {
       const c = result.counts;
+      const drawCount = buildScreenErrorDrawList(result, cameras[state.cameraIndex]).length;
       const keys = ["total", "fairway", "fairway_shadow", "fairway_highlight", "green", "green_shadow", "green_highlight", "water", "water_shadow", "water_highlight", "bunker", "bunker_lip", "bunker_shadow", "rough"];
       els.stats.innerHTML = keys.map(key => {
         const cls = key === "total" && c.total > state.budget ? "over" : key === "total" && c.total > state.budget * 0.9 ? "near" : "";
         return `<div class="stat"><strong class="${cls}">${c[key] || 0}</strong><span>${key}</span></div>`;
       }).join("");
-      const remaining = state.budget - c.total;
-      els.budgetNote.textContent = remaining >= 0
-        ? `${remaining} polygons remain under the ${state.budget} polygon target.`
-        : `${Math.abs(remaining)} polygons over budget; optional rough/bunker detail should be reduced.`;
-      els.budgetNote.className = remaining < 0 ? "notice over" : "notice";
+      els.budgetNote.textContent = `${c.total} model polygons, ${drawCount} projected draw polygons for the selected camera.`;
+      els.budgetNote.className = "notice";
     }
 
     function updateLegend() {
@@ -1812,6 +1857,8 @@
 
     function makeC(result) {
       const ident = cIdent(result.model.id);
+      const camera = cameras[state.cameraIndex];
+      const drawPolys = buildScreenErrorDrawList(result, camera);
       const terrainIds = {
         base: 0, rough: 1, fairway: 2, green: 3, water: 4, bunker: 5,
         water_shadow: 6, water_highlight: 7, bunker_lip: 8, bunker_shadow: 9,
@@ -1820,16 +1867,17 @@
       const lines = [];
       lines.push("/* Generated by src/tools/course_model_editor/");
       lines.push(" * Coordinates are signed 12.4 fixed-point yards: x lateral, z down-hole, elev height.");
+      lines.push(" * Exported draw list is screen-error decimated for the selected C64 camera.");
       lines.push(" * Draw order is far-to-near painter order for standard-hires probes.");
-      lines.push(" * Terrain IDs 6-9 are generated tone polygons for water/bunker gradation tests.");
+      lines.push(" * Texture, dither, and tone-overlay polygons are disabled for this shape pass.");
       lines.push(" */");
       lines.push("");
       lines.push("typedef struct CoursePoint12_4 { int x; int z; int elev; } CoursePoint12_4;");
       lines.push("typedef struct CoursePoly { unsigned char terrain; unsigned char count; CoursePoint12_4 p[18]; } CoursePoly;");
       lines.push("");
-      lines.push(`#define ${ident.toUpperCase()}_POLY_COUNT ${result.polygons.length}`);
-      lines.push(`static const CoursePoly ${ident}_polys[${result.polygons.length}] = {`);
-      for (const p of result.polygons) {
+      lines.push(`#define ${ident.toUpperCase()}_POLY_COUNT ${drawPolys.length}`);
+      lines.push(`static const CoursePoly ${ident}_polys[${drawPolys.length}] = {`);
+      for (const p of drawPolys) {
         const pts = p.points.map(pt => `{ ${toFixedYard(pt.x)}, ${toFixedYard(pt.z)}, ${toFixedYard(pt.elev)} }`).join(", ");
         lines.push(`    { ${terrainIds[p.type]}, ${p.points.length}, { ${pts} } }, /* ${p.type} ${p.id} */`);
       }

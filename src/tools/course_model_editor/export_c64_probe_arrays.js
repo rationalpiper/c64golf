@@ -54,7 +54,7 @@ function loadEditorExports() {
   };
 
   let script = scriptMatch[1].replace(/\n\s*init\(\);\s*$/, "");
-  script += "\n globalThis.__courseModel = { holes, generate, cameras, pointAt, projectPoint, initializeElevationOffsets, state, TERRAIN };";
+  script += "\n globalThis.__courseModel = { holes, generate, cameras, pointAt, projectPoint, buildScreenErrorDrawList, initializeElevationOffsets, state, TERRAIN };";
   const context = vm.createContext({
     console,
     document,
@@ -99,17 +99,15 @@ function projectedQuad(model, poly, camera, projectPoint) {
       y: Math.max(0, Math.min(199, Math.round(q.y)))
     };
   });
-  let minY = Math.min(...pts.map(p => p.y));
-  let maxY = Math.max(...pts.map(p => p.y));
-  if (minY === maxY) {
-    pts[2].y = Math.min(199, pts[2].y + 1);
-    pts[3].y = Math.min(199, pts[3].y + 1);
-    if (pts[2].y === minY && minY > 0) {
-      pts[0].y -= 1;
-      pts[1].y -= 1;
-    }
-  }
   return pts;
+}
+
+function usableProjectedQuad(quad) {
+  const minX = Math.min(...quad.map(p => p.x));
+  const maxX = Math.max(...quad.map(p => p.x));
+  const minY = Math.min(...quad.map(p => p.y));
+  const maxY = Math.max(...quad.map(p => p.y));
+  return maxX > minX && maxY > minY;
 }
 
 function wrapArray(name, values, columns) {
@@ -128,6 +126,7 @@ function buildArrayBlock() {
   editor.state.cameraIndex = 1;
   const result = editor.generate(editor.holes[0], 600);
   const camera = editor.cameras[1];
+  const drawPolys = editor.buildScreenErrorDrawList(result, camera);
   const terrainIds = {
     base: 0, rough: 1, fairway: 2, green: 3, water: 4, bunker: 5,
     water_shadow: 6, water_highlight: 7, bunker_lip: 8, bunker_shadow: 9,
@@ -138,8 +137,13 @@ function buildArrayBlock() {
   const xlo = [];
   const xhi = [];
   const y = [];
-  for (const poly of result.polygons) {
+  let skipped = 0;
+  for (const poly of drawPolys) {
     const quad = projectedQuad(result.model, poly, camera, editor.projectPoint);
+    if (!usableProjectedQuad(quad)) {
+      skipped++;
+      continue;
+    }
     terrains.push(terrainIds[poly.type]);
     let bits = 0;
     for (let i = 0; i < 4; i++) {
@@ -150,7 +154,9 @@ function buildArrayBlock() {
     xhi.push(bits);
   }
 
-  return [
+  return {
+    count: terrains.length,
+    text: [
     `#define POLY_COUNT ${terrains.length}`,
     "",
     wrapArray("poly_terrain", terrains, 30),
@@ -161,16 +167,28 @@ function buildArrayBlock() {
     "",
     wrapArray("poly_y", y, 24),
     "",
-    `/* Export summary: ${terrains.length} quad records, source hole ${result.model.name}, lateral curvature pass. */`
-  ].join("\n");
+    `/* Export summary: ${terrains.length} quad records, ${drawPolys.length} screen-error draw polys, ${skipped} collapsed skipped, source hole ${result.model.name}, lateral curvature pass. */`
+    ].join("\n")
+  };
+}
+
+function detailCountsFor(count) {
+  const a = Math.max(1, Math.min(count, Math.round(count * 0.5)));
+  const b = Math.max(a, Math.min(count, Math.round(count * 0.75)));
+  return [a, b, count];
 }
 
 function main() {
   const source = fs.readFileSync(cPath, "utf8");
-  const block = buildArrayBlock();
+  const generated = buildArrayBlock();
+  const detailCounts = detailCountsFor(generated.count);
   const generatedBlockPattern = /#define POLY_COUNT \d+[\s\S]*?\/\* Export summary:.*?\*\//;
   if (!generatedBlockPattern.test(source)) throw new Error("Could not find generated array block");
-  const next = source.replace(generatedBlockPattern, block);
+  const detailCountsPattern = /static const unsigned int detail_counts\[NUM_LEVELS\] = \{ [^}]+ \};/;
+  if (!detailCountsPattern.test(source)) throw new Error("Could not find detail count block");
+  const next = source
+    .replace(detailCountsPattern, `static const unsigned int detail_counts[NUM_LEVELS] = { ${detailCounts.join(", ")} };`)
+    .replace(generatedBlockPattern, generated.text);
   fs.writeFileSync(cPath, next);
   console.log(`Updated ${path.relative(repoRoot, cPath)}`);
 }
