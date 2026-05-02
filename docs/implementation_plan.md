@@ -73,11 +73,140 @@ POLYS   1MHZ FR   TURBO FR
 
 **Current course-model tool:** `src/tools/course_model_editor/` is now a standalone browser preview/generator. It loads four hardcoded yard-based hole examples, can append constrained random sample holes, generates standard-hires-friendly base/rough, fairway, green, water, and bunker polygons, previews both top-down and C64-style perspective views, reports terrain counts, supports 50/75/100 polygon targets plus high-detail 200/300 redraw-probe targets, and exports debug JSON plus Oscar64-friendly C arrays using signed 12.4 fixed-point yard coordinates. It includes simple 2.5D elevation editing for centerline stations, quick flat/uphill/valley/rolling presets, an elevation profile graph, and automatic green/hazard elevation syncing from the profile. It deliberately remains a preview/generator, not a full editor, and does not add Blender, AFLI, REU, split-screen, tree stamps, or golfer animation.
 
-**Current generated-hole hardware probe result:** PASS. `src/c64/game/generated_hole_standard_hires_probe.c` is the first C64 PRG built from the course-model pipeline's dogleg-left draw list. To preserve the existing `$4000` screen / `$6000` bitmap layout, the source export is projected into a compact 300-record standard-hires quad list before embedding; the PRG still renders real course-model polygons rather than synthetic benchmark quads. It stays standard-hires only, uses the existing `$D031=15` turbo-wrapped bitmap polygon path, reports raw CIA ticks plus NTSC elapsed milliseconds/seconds and separate PAL/NTSC frame estimates, and uses raw keyboard-matrix polling after timing. Build output: `build/generated_hole_standard_hires_probe.prg`. Real C64U hardware ran the probe successfully; detailed timing values are still pending capture.
+**Current generated-hole hardware probe result:** PASS. `src/c64/game/generated_hole_standard_hires_probe.c` is the first C64 PRG built from the course-model pipeline's dogleg-left draw list. To preserve the existing `$4000` screen / `$6000` bitmap layout, the source export is projected into a compact 300-record standard-hires quad list before embedding; the PRG still renders real course-model polygons rather than synthetic benchmark quads. It stays standard-hires only, uses the existing `$D031=15` turbo-wrapped bitmap polygon path, reports raw CIA ticks plus NTSC elapsed milliseconds/seconds and separate PAL/NTSC frame estimates, and uses raw keyboard-matrix polling after timing. A hardware hang in the first live-table build isolated an important data-shape hazard: some projected quads collapse to zero height near the horizon, and Oscar64's `bm_polygon_fill()` can hang on those degenerate records. The probe now skips collapsed/offscreen records before calling the filler, without changing generator logic.
 
-**Next validation step:** record both timing-table pages from `generated_hole_standard_hires_probe.prg`: normal `N` rows and turbo `T` rows for 100/200/300 polygons. Use those values to decide whether the generator budget should stay around 50-100, expand toward 200-300 for richer once-per-shot redraws, or split into fast-preview and rich-redraw modes. Preserve the current constraints: no AFLI, no REU, no split-screen, no tree stamps, and no golfer animation.
+**Recorded generated-hole hardware timing:** PASS. Real C64U hardware recorded normal `N` and turbo `T` rows for 100/200/300 generated-course polygon fills:
 
-**Planned follow-up after timing capture:** do not implement more generator changes until the 100/200/300 hardware timings are recorded. If 300 polygons remains comfortably quick with `$D031=15`, tune the generator toward richer once-per-shot scenes. If 200 polygons is good but 300 feels too slow, plan separate budgets: a fast 100-polygon preview/interaction view and a richer 200-polygon final redraw. If only 100 polygons feels good, keep the generator conservative and add richness through better polygon prioritization rather than raw count. Once the budget is chosen, improve the high-detail output quality by making extra polygons semantically useful: better green and apron shaping, more deliberate hazard edges, dogleg-side rough, and yard-based camera presets per hole.
+```text
+MODE  POLYS  TICKS    MS    SEC  PAL  NTSC
+N     100    1599097  1564  1    81   94
+N     200    2937856  2873  2    149  172
+N     300    4218058  4124  4    215  247
+T     100    25248    25    0    1    1
+T     200    46733    46    0    2    3
+T     300    66705    65    0    3    4
+```
+
+**Budget decision:** use 300 polygons as the proven rich once-per-shot redraw baseline, and begin testing denser 450/600-polygon mesh exports now that hardware showed 300 polygons at about `65 ms`, or roughly `4` NTSC frames, with `$D031=15`. Preserve the current constraints: no AFLI, no REU, no split-screen, no tree stamps, and no golfer animation. Extra polygons must be semantically useful: better fairway silhouette, width changes, landing-zone crown/bowl shape, green/apron shaping, deliberate hazard edges, dogleg-side rough, and yard-based camera presets per hole. Also add generator/export validation to avoid collapsed projected quads before they reach Oscar64's polygon filler.
+
+**Current visual-quality decision:** pause texture and dither refinement until the generated ground shape reads better. The `TEESHOT.PRG` texture experiments showed that repeating patterns, random dark pixels, and early water/bunker color gradations do not solve the main problem when the underlying fairway/ground silhouette is still weak. The next quality pass should prioritize form before surface treatment:
+
+- replace the course-model editor's pseudo-perspective projection with a real pinhole camera model: world `x/elev/z` points, camera height, downward pitch, view-space transform, and perspective divide
+- use wireframe/debug polygon overlays first when evaluating generated shapes, because filled/tone polygons can hide whether the underlying fairway, apron, hazard, and contour shapes are correct
+- temporarily eliminate texture, dither, and tone-overlay polygons while validating shape; the tee-shot debug view should start as an adjacent fairway mesh plus simple green/hazard outlines, and C64 debug builds should render geometry-only wireframe
+- improve tee-shot fairway silhouette and width changes
+- add lateral curvature/cross-slope so terrain can tilt and crown across the hole, not only rise/fall from tee to green
+- decimate or merge far mesh geometry based on projected screen size, because distant polygons can collapse into the same 1-2 hires rows and become a solid wireframe band
+- after the mesh reads correctly, consider broad contour/tone bands generated from ground shape, not random texture
+- improve green, apron, bunker, and water placement as course architecture
+- keep fairway largely flat green until the shape itself is convincing
+- resume texture/dither work only after the ground model can communicate slopes, lips, carries, and landing areas through geometry and large tone regions
+
+**Standard-hires edge and texture rules:** final gameplay rendering should not show generated polygon boundaries just because they exist. Treat polygons as construction geometry; draw visible lines only when they communicate a golf feature. Debug builds may include a mesh/wireframe overlay, but final builds should use terrain fills, subtle texture masks, and semantic feature edges. Preserve some of Leaderboard's clean flat-graphic character: textures should be selective and sparing rather than applied uniformly across the whole course.
+
+**Screen-error draw-list rule:** keep the course model dense enough for shape, slope, collision, and alternate camera exports, but do not draw every model polygon when the camera projection makes them indistinguishable. The tee-shot export should be screen-error driven:
+
+- near camera: draw detailed mesh cells, because projected height/width leaves visible space between wireframe lines
+- mid distance: merge or skip some internal mesh edges when projected polygon height falls below a few pixels
+- far/horizon: draw only semantic silhouettes and readable feature outlines, such as fairway boundary, green, bunker/water edge, or landing-area contour
+- debug wireframe: suppress internal mesh lines when adjacent projected edges land on the same or neighboring screen rows
+- filled render: merge far fairway strips into broader solid polygons instead of layering many subpixel-height quads
+
+Initial practical thresholds: if projected polygon height is below about `2 px`, do not draw its internal wireframe; if a projected band is below about `4 px`, merge several longitudinal strips into one draw polygon; near the horizon, prefer feature silhouettes over dense mesh. This keeps far geometry from clumping into a white band in standard hires while preserving a dense underlying model for future views.
+
+**Projection correction:** the editor/export must not rely on `screenY = horizon + depth / z` as the course camera. That reciprocal-distance shortcut compresses far `z` values but does not model a tilted camera looking at a 3D ground plane, so curvature and tone bands collapse into flat horizontal strips. Use a real camera transform for both host preview and exported C64 quad coordinates: subtract camera position, rotate by camera pitch/yaw as needed, then project with `screenX = cx + focal * viewX / viewZ` and `screenY = cy - focal * viewY / viewZ`. Foreshortening should emerge from per-vertex `viewZ`; the near and far edges of the same polygon must project with different depth.
+
+| Element | Near / foreground | Mid distance | Far / horizon |
+|---|---|---|---|
+| Fairway | mostly flat; optional subtle mow/dither texture only when close | usually flat; texture only if it clarifies slope/lighting | solid fill |
+| Rough | modest darker/noisier texture only near camera or important boundaries | sparse or flat rough tone | solid darker band or merged contour |
+| Green | smooth green fill plus thin semantic edge/lip if useful | thin edge only when it reads clearly | no edge or simple small shape |
+| Bunker | visible lip/edge plus sand dots or hatch | simplified lip and lighter sand fill | solid light shape or omitted lip |
+| Water | shoreline edge plus horizontal shimmer texture | shoreline plus sparse shimmer | solid/dark band, no fine shimmer |
+| Tee/path | hard edge only near camera | simplified | hidden or merged |
+
+Distance detail should generally decrease toward the horizon. The far scene must not accumulate wireframe clutter from compressed polygon edges. Use projected screen position/height as a practical distance proxy: lower screen may get detailed mesh or later subtle texture, middle screen usually simplifies to coarser mesh and flat fills, and upper/horizon screen suppresses internal mesh, texture, and outlines unless a hazard or green needs to remain readable.
+
+Use darker/lighter texture colors primarily as lighting/elevation cues, not as decoration. Subtle foreground texture can help the near ground feel tactile, but the bigger role for alternate tones is to model slope, contour, bunker lips, raised greens, shaded rough, and chipping/putting areas around the green. Around-green views may justify more localized texture detail than tee/fairway views because the player needs to read surface change more precisely.
+
+**Distance-banded fairway texture rule:** the main fairway should usually read as flat green, closer to Leaderboard and the console golf reference than to a noisy tiled texture. Use visible dither mostly in the foreground and reduce it with distance. The renderer/generator should support horizontal or projected fairway bands with different tone/pattern choices as distance changes:
+
+- foreground/lower screen: darker green sparse/checker dither or grass speckle for tactile close ground
+- near-mid: softer, more organized sparse dither
+- mid fairway: mostly flat green with broad tone polygons
+- far fairway/horizon: flat or merged solid fills with little or no grass texture
+
+These bands can do double duty as distance cues and lighting/elevation cues. They should generally follow projected course strips or fairway contour bands rather than arbitrary screen rectangles. Extra dither should not be applied uniformly across the fairway; it should appear where the player is close to the surface, where slope/lighting needs emphasis, or around green/chipping/putting areas.
+
+**Elevation-driven random dither rule:** implement grass darkening as deterministic generated noise, not hand-tiled texture. For each grass polygon or overlay area, the generator/renderer derives a dark-pixel probability from elevation, distance, and band transitions:
+
+- Higher areas have zero or near-zero dark dither probability, so raised/sunlit fairway and green surfaces remain clean.
+- Lower areas within an elevation-changing hole get progressively more dark dither probability, with rough allowed a higher maximum than fairway or green.
+- Dither fades down with distance: foreground and around-green views may show visible speckling, mid fairway should be subtle, and far fairway should usually be flat.
+- Fairway strip boundaries or tee-box/collar transitions can add a narrow high-probability dark band, especially where adjacent strips change elevation.
+- The random source must be seeded from stable hole/polygon/screen or world coordinates so the same hole always draws the same pixels.
+
+The first host-preview implementation lives in `src/tools/course_model_editor/index.html`: grass surfaces are filled normally, then sparse dark pixels are clipped into the polygon. Probability is highest for lower foreground grass and for narrow elevation-transition bands, while the highest terrain in the hole receives no dark dither. Debug JSON now includes per-polygon dither metadata; the Oscar64 C array export still omits it until the C64-side representation is chosen. Later C64 export can either emit pattern/density metadata or precomputed dither masks.
+
+**Lighting and shadow rule:** choose one consistent v1 sun direction and let it drive subtle dither/highlight decisions. Start with a high upper-left/front-left sun relative to the camera unless a later course-camera test proves another direction reads better. Darker green or grey-green dither should mean shade, lower terrain, or reduced sun exposure; lighter dither/highlight should mean raised or sun-facing terrain. This keeps texture meaningful instead of decorative.
+
+- Fairways: mostly flat green, with darker dither only for lower/shaded contour areas or close foreground texture.
+- Greens and surrounds: use subtle light/dark patches to clarify crowns, slopes, collection areas, and chipping/putting surface changes.
+- Bunkers and water: dark lip/edge on the shadow side, lighter edge or fill on the sun side when it improves readability.
+- Tree shadows: when introduced, draw long soft dithered dark shapes projected away from the sun direction, especially across fairway/rough foreground areas.
+- Generator implication: elevation and object placement should eventually output enough lighting metadata, or enough surface orientation/elevation context, for the renderer to choose shadow/highlight pattern variants consistently.
+
+**Proposed v1 terrain color/dither system:** use a small semantic palette of terrain tones rather than arbitrary texture choices. Each rendered terrain polygon or overlay band should choose from these named treatments based on terrain type, distance, lighting/elevation, and feature role.
+
+| Treatment | Standard-hires color pair | Pattern role | Intended use |
+|---|---|---|---|
+| `grass_flat` | green / green | solid | default fairway and calm mid-distance grass |
+| `grass_sun` | light green / green | sparse or solid highlight | sun-facing fairway/green crowns, raised shoulders |
+| `grass_foreground` | light green / green or green / dark grey | sparse speckle/checker | close tee/lie surface only |
+| `grass_shadow` | dark grey / green | very sparse dark dither | lower fairway, shaded contour, tee collar, tree shadow edge |
+| `rough_flat` | green / dark grey | solid or sparse | rough fields, darker side bands |
+| `rough_clump` | green / dark grey | sparse clumps | foreground rough, rough/fairway transition, lie collar |
+| `green_flat` | light green / green | solid | putting surface and close green |
+| `green_slope` | green / light green or dark grey / green | sparse contour overlay | green crowns, bowls, collection areas |
+| `sand_flat` | yellow / brown | solid | bunker body |
+| `sand_lip` | brown / yellow or dark grey / brown | sparse edge/hatch | bunker shadow lip, bowl edge |
+| `water_flat` | blue / blue | solid | calm water body |
+| `water_shimmer` | light blue / blue | horizontal sparse lines | mid/far water highlights |
+| `water_bank_shadow` | dark grey / blue or blue / dark grey | dark edge band | near bank/drop where water is lower than grass |
+| `path_dirt` | orange / brown | sparse or solid | cart path, dirt edge, bridge/feature detail |
+| `deep_shadow` | black / dark grey or black / green | solid/sparse | rare strong shadow under golfer/objects or deep structure gaps |
+
+Pattern density should be named and reused:
+
+- `solid`: no visible texture, used for most fairway/green/water areas.
+- `sparse`: a few pixels per 8x8 cell, used for subtle shade/elevation.
+- `band`: directional row/diagonal emphasis, used for contour, tee collar, water bank, or slope.
+- `clump`: irregular sparse pattern, used for rough/foreground grass only.
+- `shimmer`: horizontal broken lines, used for water only.
+
+Apply the system by camera role:
+
+- Tee/fairway target surfaces: mostly `grass_flat`, with broad `grass_sun` or `grass_shadow` polygons for lighting/elevation.
+- Foreground lie/tee box: may use `grass_foreground` plus a narrow `grass_shadow` or `rough_clump` collar to separate tee/lie from fairway.
+- Rough: mostly `rough_flat`, with `rough_clump` only near camera or important boundaries.
+- Green complex: `green_flat` with sparse `green_slope` overlays around crowns, bowls, apron, and chipping/putting surfaces.
+- Water: `water_bank_shadow` on the near/drop edge, `water_flat` in the body, and `water_shimmer` farther away or on sunlit water.
+- Bunkers: `sand_lip` on shadow-side lips and `sand_flat` for the body; avoid noisy sand everywhere.
+
+Do not dither high-contrast pairs unless the feature is intentionally harsh. Green/black and blue/black are reserved for rare deep shadows, not general grass/water darkening. Most "darker green" or "darker blue" should be represented with sparse dark-grey dither or a dark edge band, not a full noisy fill.
+
+**Water and bunker gradation generator rule:** hazards should not be single flat blobs when testing visual color/tone choices. The course-model generator now emits companion tone polygons for each water and bunker hazard:
+
+- water body: main `water` polygon
+- water bank/drop: larger `water_shadow` polygon drawn under the body so a dark near-bank/lip remains visible
+- water shimmer/highlight: smaller `water_highlight` inset drawn over the body
+- bunker body: main `bunker` polygon
+- bunker lip: larger `bunker_lip` polygon drawn under the body so a darker rim remains visible
+- bunker interior shadow/detail: smaller `bunker_shadow` inset drawn over the body
+
+These tone polygons are intended for standard-hires color-gradation testing in the host preview first. The C export assigns terrain IDs `6-9` for these generated tone polygons, but the C64 probe renderer still needs an updated terrain-to-color/pattern table before those extra IDs can be used directly on hardware. Further hazard texture/gradation tuning is paused until the fairway and ground-shape pass is stronger.
+
+**Current texture probe built:** `src/c64/game/standard_hires_texture_tiles_probe.c` builds `build/standard_hires_texture_tiles_probe.prg` and USB `TEXTILES.PRG`. It is a standard-hires-only texture candidate gallery with four key-cycled pages. Each page shows rows for fairway, rough, sand, and water, with five candidate 8x8 masks across each row. The pages vary foreground/background color relationships to test subtle texture, shade/elevation tones, foreground-local detail, and hazard/surface readability while preserving the current constraints: no AFLI, no REU, no split-screen, no tree stamps, no golfer animation, and no generator changes.
 
 ## Next Phase: 2.5D Course Model To Polygon Pipeline
 
@@ -163,6 +292,34 @@ Use simple 2.5D elevation before full terrain meshes:
 - use elevation only in projection at first
 - defer green micro-slope/putting physics to a later dedicated model
 
+Current limitation: the first course-model editor only models elevation along the hole's centerline. Both left and right fairway vertices at a station receive the same elevation, so the model can show uphill/downhill progression but not true left-to-right tilt, crowned fairways, bowls, shoulders, or widthwise curvature.
+
+Next elevation-quality step: add a lightweight lateral surface model to the same 2.5D pipeline, not a full terrain mesh. This is now the next generator task before further texture work. Each centerline station can carry optional widthwise parameters such as:
+
+```json
+{
+  "z": 170,
+  "x": -18,
+  "elev": 5,
+  "fairwayWidth": 38,
+  "crossSlope": -0.05,
+  "crown": 2.0,
+  "bowl": 0.0
+}
+```
+
+Projected vertex elevation can then be derived from centerline elevation plus lateral offset:
+
+```text
+vertexElev = centerElev
+           + lateralOffset * crossSlope
+           + crownOrBowlCurve(lateralOffset / halfWidth)
+```
+
+Use `crossSlope` for left/right tilt, `crown` for center-high fairways or raised shoulders, and `bowl` for collection areas or low centers. Interpolate these values between centerline stations just like `elev` and `fairwayWidth`. The renderer can use the resulting surface orientation/elevation to choose subtle darker/lighter dither and to place sparse curved contour overlays. This is especially important around greens, chipping areas, and putting-adjacent views where surface read matters more than decorative texture.
+
+For the next implementation pass, curvature should be visible first as geometry and broad tone regions: raised tee edge, fairway shoulders, crowned landing zone, low collection area, and shaped green/apron complex. Pixel-level texture should remain disabled or minimal during this pass so test feedback focuses on the shape of the course.
+
 ### 5. C64 Output
 
 Initial C64 output can be generated C arrays for probes. Binary packing can wait until the data shape stabilizes.
@@ -179,12 +336,12 @@ Built generated-hole PRG:
 - controls: raw keyboard-matrix polling to cycle visual/detail modes after timing
 - purpose: decide whether the generator budget should remain `50-100`, expand toward `200-300` for a richer once-per-shot redraw, or support separate fast-preview and rich-redraw modes
 
-Decision plan after hardware timings:
+Decision after hardware timings:
 
-- If `300` turbo timing is comfortably fast, use 300 as the rich once-per-shot redraw target and make the extra polygons improve real course features rather than filler detail.
-- If `200` is comfortable but `300` is marginal, use separate modes: about 100 polygons for fast preview/interaction and about 200 polygons for final redraws.
-- If only `100` is comfortable, keep v1 course generation near the existing validated 50-100 range and prioritize better polygon selection, ordering, and shapes.
-- After the budget decision, refine generator quality before adding new systems: green/apron outlines, hazard contours, dogleg-side rough, and per-hole camera presets.
+- `300` turbo timing is comfortably fast for a rich once-per-shot redraw: `66705` CIA ticks, about `65 ms`, roughly `3` PAL or `4` NTSC frames.
+- Treat 300 polygons as the proven baseline, then test 450/600 generated mesh exports to find the practical geometry budget on VICE/hardware.
+- Keep a lower-count fast-preview/interaction mode as an option later, but do not implement that split until the high-detail mesh proves what the rich view should contain.
+- Refine generator quality before adding new systems: green/apron outlines, hazard contours, dogleg-side rough, per-hole camera presets, and validation that prevents collapsed projected polygons from reaching the C64 fill routine.
 
 ### Prior REU Evidence from c64uos-simplified
 
